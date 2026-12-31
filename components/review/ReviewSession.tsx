@@ -33,7 +33,6 @@ export function ReviewSession({ items }: ReviewSessionProps) {
   const [revealed, setRevealed] = useState(false);
   const [completed, setCompleted] = useState(items.length === 0);
   const [error, setError] = useState("");
-  const [diagnostic, setDiagnostic] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const total = items.length;
@@ -46,13 +45,11 @@ export function ReviewSession({ items }: ReviewSessionProps) {
   function resetReveal() {
     setRevealed(false);
     setError("");
-    setDiagnostic("");
   }
 
   function handleReveal() {
     setRevealed(true);
     setError("");
-    setDiagnostic("");
   }
 
   function handleRate(rating: ReviewRating) {
@@ -61,7 +58,6 @@ export function ReviewSession({ items }: ReviewSessionProps) {
     }
 
     setError("");
-    setDiagnostic("");
 
     if (isDeviceOffline()) {
       setError(t("errors.offline"));
@@ -82,15 +78,9 @@ export function ReviewSession({ items }: ReviewSessionProps) {
           setError(t("errors.offline"));
           return;
         }
-        const raw = [
-          `operation: ${result.operation ?? "(none)"}`,
-          `code: ${result.code ?? "(none)"}`,
-          `error: ${result.error}`,
-        ].join("\n");
-        setDiagnostic(raw);
-        console.error("[review rating diagnostic]", result);
-
-        if (result.error === "permission") {
+        if (result.error === "auth_required") {
+          setError(t("errors.authRequired"));
+        } else if (result.error === "permission") {
           setError(t("errors.permission"));
         } else if (result.error === "profile_required") {
           setError(t("errors.profileRequired"));
@@ -98,8 +88,6 @@ export function ReviewSession({ items }: ReviewSessionProps) {
           setError(t("errors.notDue"));
         } else if (result.error === "not_found") {
           setError(t("errors.notFound"));
-        } else if (result.code) {
-          setError(t("errors.rateFailedWithCode", { code: result.code }));
         } else {
           setError(t("errors.rateFailed"));
         }
@@ -247,22 +235,10 @@ export function ReviewSession({ items }: ReviewSessionProps) {
           </div>
         )}
 
-        {error || diagnostic ? (
-          <div className="mt-5 space-y-1.5 text-center">
-            {error ? (
-              <p role="alert" className="text-xs leading-relaxed text-red-700">
-                {error}
-              </p>
-            ) : null}
-            {diagnostic ? (
-              <pre
-                dir="ltr"
-                className="mx-auto max-w-md overflow-x-auto rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-start text-[0.65rem] leading-snug whitespace-pre-wrap text-red-900"
-              >
-                {diagnostic}
-              </pre>
-            ) : null}
-          </div>
+        {error ? (
+          <p role="alert" className="mt-5 text-center text-xs leading-relaxed text-red-700">
+            {error}
+          </p>
         ) : null}
       </article>
     </div>

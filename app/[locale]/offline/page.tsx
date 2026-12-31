@@ -43,6 +43,12 @@ export default async function OfflinePage({
               {t("openQuran")}
             </Link>
             <Link
+              href="/listen/downloads"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald/20 bg-surface px-4 py-2.5 text-sm font-semibold text-emerald-deep transition-colors hover:bg-sage/70"
+            >
+              {t("openDownloads")}
+            </Link>
+            <Link
               href="/adhkar"
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald/20 bg-surface px-4 py-2.5 text-sm font-semibold text-emerald-deep transition-colors hover:bg-sage/70"
             >

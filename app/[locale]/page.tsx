@@ -3,6 +3,7 @@ import { ContinueReading } from "@/components/home/ContinueReading";
 import { DailyAyah } from "@/components/home/DailyAyah";
 import { Hero } from "@/components/home/Hero";
 import { HomeFavorites } from "@/components/home/HomeFavorites";
+import { HomeGuestProgress } from "@/components/home/HomeGuestProgress";
 import { HomeSurahSearch } from "@/components/home/HomeSurahSearch";
 import { HomeWeakAyahs } from "@/components/home/HomeWeakAyahs";
 import { MemorizationProgress } from "@/components/home/MemorizationProgress";
@@ -40,28 +41,39 @@ export default async function HomePage() {
       <Hero />
 
       {/* Pulled up so the action row layers over the hero panel */}
-      <Container className="relative z-10 -mt-16 pb-10 sm:-mt-20 sm:pb-14">
+      <Container className="relative z-10 -mt-14 pb-10 sm:-mt-20 sm:pb-14">
         <QuickActions />
 
         <div className="mt-4 flex flex-col gap-4 sm:mt-5 sm:gap-5">
           <HomeSurahSearch surahs={surahs} />
-          <ContinueReading isAuthenticated={isAuthenticated} />
-          <ContinueListening surahs={surahs} />
-          <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
-            <TimeAwareAdhkar />
-            <OfflineListeningStatus />
-          </div>
-          <HomeFavorites isAuthenticated={isAuthenticated} />
-          <DailyAyah />
 
           <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
-            <TodaysReviews isAuthenticated={isAuthenticated} />
-            <MemorizationProgress isAuthenticated={isAuthenticated} />
+            <ContinueReading isAuthenticated={isAuthenticated} />
+            <ContinueListening surahs={surahs} />
           </div>
+
           <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
-            <WeeklyActivity isAuthenticated={isAuthenticated} />
-            <HomeWeakAyahs isAuthenticated={isAuthenticated} />
+            <DailyAyah />
+            <TimeAwareAdhkar />
           </div>
+
+          <OfflineListeningStatus />
+
+          {isAuthenticated ? (
+            <>
+              <HomeFavorites isAuthenticated={isAuthenticated} />
+              <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
+                <TodaysReviews isAuthenticated={isAuthenticated} />
+                <MemorizationProgress isAuthenticated={isAuthenticated} />
+              </div>
+              <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
+                <WeeklyActivity isAuthenticated={isAuthenticated} />
+                <HomeWeakAyahs isAuthenticated={isAuthenticated} />
+              </div>
+            </>
+          ) : (
+            <HomeGuestProgress />
+          )}
         </div>
       </Container>
     </main>

@@ -34,28 +34,19 @@ export function MemorizationItemActions({
   const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState("");
-  const [diagnostic, setDiagnostic] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const isArabic = locale === "ar";
 
   function showFailure(failure: ActionFailure) {
-    const raw = [
-      `operation: ${failure.operation ?? "(none)"}`,
-      `code: ${failure.code ?? "(none)"}`,
-      `error: ${failure.error}`,
-    ].join("\n");
-    setDiagnostic(raw);
-    console.error("[memorization action diagnostic]", failure);
-
-    if (failure.error === "permission") {
+    if (failure.error === "auth_required") {
+      setError(t("errors.authRequired"));
+    } else if (failure.error === "permission") {
       setError(t("errors.permission"));
     } else if (failure.error === "profile_required") {
       setError(t("errors.profileRequired"));
     } else if (failure.error === "not_found") {
       setError(t("errors.notFound"));
-    } else if (failure.code) {
-      setError(t("errors.actionFailedWithCode", { code: failure.code }));
     } else {
       setError(t("errors.actionFailed"));
     }
@@ -70,7 +61,6 @@ export function MemorizationItemActions({
     }>,
   ) {
     setError("");
-    setDiagnostic("");
     startTransition(async () => {
       const result = await action();
       if (!result.ok) {
@@ -95,7 +85,6 @@ export function MemorizationItemActions({
 
   function openRemoveDialog() {
     setError("");
-    setDiagnostic("");
     setConfirmOpen(true);
   }
 
@@ -106,7 +95,6 @@ export function MemorizationItemActions({
   function handleConfirmRemove() {
     if (isPending) return;
     setError("");
-    setDiagnostic("");
     startTransition(async () => {
       const result = await removeMemorization(memorizationId);
       if (!result.ok) {
@@ -253,22 +241,10 @@ export function MemorizationItemActions({
               {t("removeDialog.description")}
             </p>
 
-            {error || diagnostic ? (
-              <div className="mt-3 space-y-1">
-                {error ? (
-                  <p role="alert" className="text-xs leading-relaxed text-red-700">
-                    {error}
-                  </p>
-                ) : null}
-                {diagnostic ? (
-                  <pre
-                    dir="ltr"
-                    className="overflow-x-auto rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-start text-[0.65rem] leading-snug whitespace-pre-wrap text-red-900"
-                  >
-                    {diagnostic}
-                  </pre>
-                ) : null}
-              </div>
+            {error ? (
+              <p role="alert" className="mt-3 text-xs leading-relaxed text-red-700">
+                {error}
+              </p>
             ) : null}
 
             <div className="mt-5 grid grid-cols-2 gap-2">
@@ -303,22 +279,10 @@ export function MemorizationItemActions({
         </div>
       ) : null}
 
-      {!confirmOpen && (error || diagnostic) ? (
-        <div className="max-w-[22rem] space-y-1 text-end">
-          {error ? (
-            <p role="alert" className="text-xs leading-relaxed text-red-700">
-              {error}
-            </p>
-          ) : null}
-          {diagnostic ? (
-            <pre
-              dir="ltr"
-              className="overflow-x-auto rounded-lg border border-red-200 bg-red-50 px-2 py-1.5 text-start text-[0.65rem] leading-snug whitespace-pre-wrap text-red-900"
-            >
-              {diagnostic}
-            </pre>
-          ) : null}
-        </div>
+      {!confirmOpen && error ? (
+        <p role="alert" className="max-w-[22rem] text-end text-xs leading-relaxed text-red-700">
+          {error}
+        </p>
       ) : null}
     </div>
   );

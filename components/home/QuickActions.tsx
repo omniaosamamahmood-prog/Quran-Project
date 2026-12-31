@@ -26,13 +26,13 @@ export async function QuickActions() {
         {t("label")}
       </h2>
 
-      <div className="grid grid-cols-2 items-start gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-4">
         {ACTIONS.map(({ href, key, icon: Icon, primary }) => (
           <Link
             key={key}
             href={href}
             className={cn(
-              "group rounded-2xl border p-3.5 transition-colors duration-200 sm:p-4",
+              "group flex h-full min-h-[5.5rem] flex-col rounded-2xl border p-3.5 transition-colors duration-200 sm:p-4",
               primary
                 ? "border-emerald bg-emerald text-white shadow-lift hover:bg-emerald-deep"
                 : "border-line bg-surface shadow-card hover:border-emerald/25",

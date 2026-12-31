@@ -43,7 +43,7 @@ export function PracticeSession({
   const t = useTranslations("Memorization");
   const reviewT = useTranslations("Review");
   const activeAyah = useActiveQuranAyah();
-  const { pause } = useQuranAudio();
+  const { pause, updateRepeatSession } = useQuranAudio();
   const [index, setIndex] = useState(
     Math.min(Math.max(0, startIndex), Math.max(0, cards.length - 1)),
   );
@@ -98,7 +98,11 @@ export function PracticeSession({
         startTransition(async () => {
           const result = await submitReviewRating(current.reviewId!, rating);
           if (!result.ok) {
-            setError(reviewT("errors.rateFailed"));
+            setError(
+              result.error === "auth_required"
+                ? reviewT("errors.authRequired")
+                : reviewT("errors.rateFailed"),
+            );
             return;
           }
           pause();
@@ -178,6 +182,10 @@ export function PracticeSession({
         }
         if (result.error === "schema") {
           setError(t("errors.schema"));
+          return;
+        }
+        if (result.error === "auth_required") {
+          setError(t("errors.authRequired"));
           return;
         }
         setError(t("errors.actionFailed"));
@@ -285,7 +293,15 @@ export function PracticeSession({
                   key={count}
                   type="button"
                   aria-pressed={repeatCount === count}
-                  onClick={() => setRepeatCount(count)}
+                  onClick={() => {
+                    setRepeatCount(count);
+                    if (!current) return;
+                    updateRepeatSession(
+                      current.surahNumber,
+                      current.ayahNumber,
+                      count,
+                    );
+                  }}
                   className={cn(
                     "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm font-semibold",
                     repeatCount === count

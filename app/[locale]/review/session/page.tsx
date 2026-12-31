@@ -2,15 +2,27 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PracticeSession } from "@/components/memorization/PracticeSession";
 import { Container } from "@/components/ui/Container";
-import { requireUser } from "@/lib/auth/require-user";
+import { LoginRequired } from "@/components/auth/LoginRequired";
+import { getOptionalUser } from "@/lib/auth/get-user";
 import { cn } from "@/lib/cn";
 import { listDueAyahCards } from "@/lib/memorization/review-cards";
 import { ensureReviewSession } from "@/lib/memorization/sessions";
 
 export default async function ReviewSessionPage() {
-  await requireUser("/review/session");
-
+  const user = await getOptionalUser();
   const t = await getTranslations("Review");
+  if (!user) {
+    const authT = await getTranslations("Auth");
+    return (
+      <LoginRequired
+        nextPath="/review/session"
+        title={t("session.title")}
+        description={authT("reviewRequired")}
+        guestNote={authT("guestCanRead")}
+      />
+    );
+  }
+
   const memorizationT = await getTranslations("Memorization");
   const isArabic = (await getLocale()) === "ar";
   const cards = await listDueAyahCards();

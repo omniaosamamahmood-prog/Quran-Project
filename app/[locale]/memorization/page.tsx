@@ -6,7 +6,8 @@ import { MemorizationPracticeAudio } from "@/components/memorization/Memorizatio
 import { OfflineSync } from "@/components/memorization/OfflineSync";
 import { ProgressDashboard } from "@/components/memorization/ProgressDashboard";
 import { Container } from "@/components/ui/Container";
-import { requireUser } from "@/lib/auth/require-user";
+import { LoginRequired } from "@/components/auth/LoginRequired";
+import { getOptionalUser } from "@/lib/auth/get-user";
 import { cn } from "@/lib/cn";
 import { loadMemorizationDashboard } from "@/lib/memorization/dashboard";
 import { getSurahSummaries } from "@/lib/quran";
@@ -169,9 +170,20 @@ function MemorizationSection({
 }
 
 export default async function MemorizationPage() {
-  await requireUser("/memorization");
-
+  const user = await getOptionalUser();
   const t = await getTranslations("Memorization");
+  if (!user) {
+    const authT = await getTranslations("Auth");
+    return (
+      <LoginRequired
+        nextPath="/memorization"
+        title={t("title")}
+        description={authT("memorizationRequired")}
+        guestNote={authT("guestCanPractice")}
+      />
+    );
+  }
+
   const isArabic = (await getLocale()) === "ar";
   const rows = await listMemorizations();
   const dashboard = await loadMemorizationDashboard();

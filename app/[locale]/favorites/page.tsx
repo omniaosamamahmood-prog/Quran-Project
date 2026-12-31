@@ -1,16 +1,28 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { LoginRequired } from "@/components/auth/LoginRequired";
 import { RemoveFavoriteButton } from "@/components/favorites/RemoveFavoriteButton";
 import { Container } from "@/components/ui/Container";
-import { requireUser } from "@/lib/auth/require-user";
+import { getOptionalUser } from "@/lib/auth/get-user";
 import { cn } from "@/lib/cn";
 import { listFavorites } from "@/lib/favorites";
 import { getAyah, getPageForAyah } from "@/lib/quran";
 
 export default async function FavoritesPage() {
-  await requireUser("/favorites");
-
+  const user = await getOptionalUser();
   const t = await getTranslations("Favorites");
+  if (!user) {
+    const authT = await getTranslations("Auth");
+    return (
+      <LoginRequired
+        nextPath="/favorites"
+        title={t("title")}
+        description={authT("favoritesRequired")}
+        guestNote={authT("guestCanRead")}
+      />
+    );
+  }
+
   const isArabic = (await getLocale()) === "ar";
   const rows = await listFavorites();
 

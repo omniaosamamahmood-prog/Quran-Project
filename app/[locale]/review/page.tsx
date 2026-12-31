@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
-import { requireUser } from "@/lib/auth/require-user";
+import { LoginRequired } from "@/components/auth/LoginRequired";
+import { getOptionalUser } from "@/lib/auth/get-user";
 import { cn } from "@/lib/cn";
 import { OfflineSync } from "@/components/memorization/OfflineSync";
 import { ProgressDashboard } from "@/components/memorization/ProgressDashboard";
@@ -133,9 +134,20 @@ function ReviewList({
 }
 
 export default async function ReviewPage() {
-  await requireUser("/review");
-
+  const user = await getOptionalUser();
   const t = await getTranslations("Review");
+  if (!user) {
+    const authT = await getTranslations("Auth");
+    return (
+      <LoginRequired
+        nextPath="/review"
+        title={t("title")}
+        description={authT("reviewRequired")}
+        guestNote={authT("guestCanRead")}
+      />
+    );
+  }
+
   const isArabic = (await getLocale()) === "ar";
   const now = new Date();
   const { counts, overdue, dueToday, upcoming, recent } =

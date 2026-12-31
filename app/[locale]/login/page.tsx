@@ -90,7 +90,17 @@ function LoginContent() {
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      const message = error.message.toLowerCase();
+      if (message.includes("email not confirmed")) {
+        setError(t("errors.emailNotConfirmed"));
+      } else if (
+        message.includes("invalid login") ||
+        message.includes("invalid credentials")
+      ) {
+        setError(t("errors.invalidCredentials"));
+      } else {
+        setError(t("errors.generic"));
+      }
       return;
     }
 
@@ -161,6 +171,11 @@ function LoginContent() {
             <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
               {t("subtitle")}
             </p>
+            {nextParam ? (
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                {t("continueAfterLogin")}
+              </p>
+            ) : null}
 
             {confirmed ? (
               <p
@@ -247,12 +262,16 @@ function LoginContent() {
               </button>
             </form>
 
-            <GoogleSignInButton notice={oauthNotice} />
+            <GoogleSignInButton notice={oauthNotice} nextPath={nextParam} />
 
             <p className="mt-4 text-center text-sm text-muted">
               {t("noAccount")}{" "}
               <Link
-                href="/register"
+                href={
+                  nextParam
+                    ? { pathname: "/register", query: { next: nextParam } }
+                    : "/register"
+                }
                 className="font-medium text-emerald transition-colors hover:text-emerald-deep"
               >
                 {t("signUp")}

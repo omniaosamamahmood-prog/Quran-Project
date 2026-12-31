@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ListenPageClient } from "@/components/audio/ListenPageClient";
+import { OfflineDownloadsPrompt } from "@/components/audio/OfflineDownloadsPrompt";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
@@ -38,6 +39,10 @@ export default async function ListenPage() {
             {t("downloads.pageTitle")}
           </Link>
         </header>
+
+        <div className="mb-6">
+          <OfflineDownloadsPrompt variant="card" />
+        </div>
 
         <ListenPageClient surahs={surahs} />
       </Container>

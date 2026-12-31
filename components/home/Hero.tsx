@@ -29,7 +29,7 @@ export async function Hero() {
       />
 
       <Container className="relative">
-        <div className="flex min-h-[14rem] items-center justify-end pt-9 pb-24 sm:pt-11 md:min-h-[16rem] md:pb-28 lg:min-h-[17.5rem] lg:pt-12 rtl:justify-start">
+        <div className="flex min-h-[11.5rem] items-center justify-end pt-7 pb-20 sm:min-h-[14rem] sm:pt-11 sm:pb-24 md:min-h-[16rem] md:pb-28 lg:min-h-[17.5rem] lg:pt-12 rtl:justify-start">
           <div className="flex w-full max-w-lg flex-col items-center text-center lg:max-w-[38rem]">
             <span
               className={cn(
@@ -59,14 +59,14 @@ export async function Hero() {
 
             <p
               className={cn(
-                "mt-4 max-w-[26rem] text-[0.9375rem] text-white/75 sm:text-base",
+                "mt-3 max-w-[26rem] text-[0.9375rem] text-white/75 sm:mt-4 sm:text-base",
                 isArabic && "leading-[1.9]",
               )}
             >
               {t("description")}
             </p>
 
-            <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div className="mt-5 flex w-full flex-col gap-2.5 sm:mt-7 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
               <Link
                 href="/quran"
                 className={cn(

@@ -68,6 +68,15 @@ export function getSafeInternalPath(
   return fallback;
 }
 
+/** Locale-prefixed return path used by login `next` query values. */
+export function toLoginNextPath(locale: string, appPath: string): string {
+  const path = appPath.startsWith("/") ? appPath : `/${appPath}`;
+  if (path === "/") {
+    return `/${locale}`;
+  }
+  return `/${locale}${path}`;
+}
+
 /**
  * Convert a locale-prefixed path to a next-intl href (no locale prefix).
  * Preserves a safe hash fragment when present.

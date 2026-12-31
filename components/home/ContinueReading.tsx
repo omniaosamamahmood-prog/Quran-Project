@@ -3,7 +3,7 @@ import { BookIcon } from "@/components/ui/icons";
 import { HomePanel } from "@/components/home/HomePanel";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/cn";
-import { getAyah, getMushafPageCount, getSurahSummaries } from "@/lib/quran";
+import { getAyah } from "@/lib/quran";
 import { getReadingProgress, type ReadingProgressResult } from "@/lib/reading-progress";
 
 type ContinueReadingProps = {
@@ -37,7 +37,6 @@ export async function ContinueReading({ isAuthenticated }: ContinueReadingProps)
       ? getAyah(reading.progress.surah_number, reading.progress.ayah_number)
       : undefined;
   const hasProgress = reading.status === "ready" && Boolean(ayah);
-  const opening = getAyah(1, 1);
 
   const href =
     hasProgress && reading.status === "ready"
@@ -80,17 +79,7 @@ export async function ContinueReading({ isAuthenticated }: ContinueReadingProps)
           <Fact label={t("factAyah")} value={reading.progress.ayah_number} />
         </div>
       ) : reading.status === "error" ? null : (
-        <>
-          <p className="text-sm leading-relaxed text-muted">{detail}</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <Fact label={t("factSurahs")} value={getSurahSummaries().length} />
-            <Fact label={t("factPages")} value={getMushafPageCount()} />
-            <Fact
-              label={t("factStart")}
-              value={opening?.surahName ?? ""}
-            />
-          </div>
-        </>
+        <p className="text-sm leading-relaxed text-muted">{detail}</p>
       )}
     </HomePanel>
   );

@@ -5,13 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Container } from "@/components/ui/Container";
-import { UserIcon } from "@/components/ui/icons";
+import { LogoutIcon, UserIcon } from "@/components/ui/icons";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import {
   InstallInstructionsDialog,
   InstallMobileBar,
   InstallNavbarButton,
 } from "@/components/pwa/InstallAppButton";
+import { toLoginNextPath } from "@/lib/auth/safe-next";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isNavActive } from "@/lib/nav";
 import { supabase } from "@/lib/supabase/client";
@@ -76,21 +77,24 @@ export default function Navbar() {
   return (
     <>
     <header className="sticky top-0 z-40 border-b border-line bg-surface/92 backdrop-blur-md">
-      <Container className="flex h-[4.25rem] items-center gap-4">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
+      <Container className="flex h-[4.25rem] items-center gap-2 sm:gap-3 lg:gap-4">
+        <Link
+          href="/"
+          className="flex min-w-0 shrink items-center gap-2 sm:gap-3"
+        >
           <BrandMark />
           <span className="flex min-w-0 flex-col leading-tight">
             <span
               className={cn(
-                "truncate font-semibold text-ink",
+                "whitespace-nowrap font-semibold text-ink",
                 isArabic
-                  ? "font-naskh text-[1.125rem]"
-                  : "text-[0.9375rem] tracking-tight",
+                  ? "font-naskh text-[1.05rem] sm:text-[1.125rem]"
+                  : "text-[0.875rem] tracking-tight sm:text-[0.9375rem]",
               )}
             >
               {tBrand("name")}
             </span>
-            <span className="truncate text-[0.6875rem] tracking-wide text-muted">
+            <span className="hidden truncate text-[0.6875rem] tracking-wide text-muted sm:block">
               {tBrand("secondary")}
             </span>
           </span>
@@ -98,7 +102,7 @@ export default function Navbar() {
 
         <nav
           aria-label={t("primary")}
-          className="hidden h-full flex-1 items-stretch justify-center lg:flex"
+          className="hidden h-full min-w-0 flex-1 items-stretch justify-center lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(pathname, item.href);
@@ -109,7 +113,7 @@ export default function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center px-4 text-sm transition-colors",
+                  "relative flex items-center px-2.5 text-sm whitespace-nowrap transition-colors xl:px-4",
                   active
                     ? "font-semibold text-emerald"
                     : "text-muted hover:text-ink",
@@ -119,7 +123,7 @@ export default function Navbar() {
                 {active ? (
                   <span
                     aria-hidden
-                    className="absolute inset-x-4 bottom-0 h-[2.5px] rounded-full bg-emerald"
+                    className="absolute inset-x-2.5 bottom-0 h-[2.5px] rounded-full bg-emerald xl:inset-x-4"
                   />
                 ) : null}
               </Link>
@@ -127,7 +131,7 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="flex flex-1 shrink-0 items-center justify-end gap-2 lg:flex-none">
+        <div className="ms-auto flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
           <InstallNavbarButton />
           <LanguageSwitcher />
 
@@ -135,7 +139,7 @@ export default function Navbar() {
             <div className="flex min-w-0 items-center gap-2">
               {displayName ? (
                 <p
-                  className="hidden max-w-[9rem] truncate text-sm text-muted sm:block"
+                  className="hidden max-w-[9rem] truncate text-sm text-muted xl:block"
                   title={displayName}
                 >
                   {displayName}
@@ -145,16 +149,20 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 aria-label={t("logout")}
-                className="inline-flex h-10 items-center justify-center rounded-full bg-emerald px-3.5 text-sm font-medium text-white transition-colors hover:bg-emerald-deep"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald text-sm font-medium text-white transition-colors hover:bg-emerald-deep sm:w-auto sm:px-3.5"
               >
-                {t("logout")}
+                <LogoutIcon className="h-[1.125rem] w-[1.125rem] rtl:rotate-180 sm:hidden" />
+                <span className="hidden sm:inline">{t("logout")}</span>
               </button>
             </div>
           ) : (
             <Link
-              href="/login"
+              href={{
+                pathname: "/login",
+                query: { next: toLoginNextPath(locale, pathname) },
+              }}
               aria-label={t("account")}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald text-white transition-colors hover:bg-emerald-deep"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald text-white transition-colors hover:bg-emerald-deep"
             >
               <UserIcon className="h-[1.125rem] w-[1.125rem]" />
             </Link>

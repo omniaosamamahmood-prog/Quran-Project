@@ -145,10 +145,17 @@ export async function ensureReviewScheduleForMemorization(
   memorizationId: number,
 ): Promise<{ ok: true } | { ok: false; code?: string; message?: string }> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || user.id !== userId) {
+    return { ok: false, message: "auth_required" };
+  }
+
   const now = new Date().toISOString();
 
   const { error } = await supabase.from("memorization_reviews").insert({
-    user_id: userId,
+    user_id: user.id,
     memorization_id: memorizationId,
     last_reviewed_at: null,
     next_review_at: now,
@@ -171,11 +178,17 @@ export async function deleteReviewScheduleForMemorization(
   memorizationId: number,
 ): Promise<{ ok: true } | { ok: false; code?: string; message?: string }> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || user.id !== userId) {
+    return { ok: false, message: "auth_required" };
+  }
 
   const { error } = await supabase
     .from("memorization_reviews")
     .delete()
-    .eq("user_id", userId)
+    .eq("user_id", user.id)
     .eq("memorization_id", memorizationId);
 
   if (error) {

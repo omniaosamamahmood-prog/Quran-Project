@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ListenAyahButton } from "@/components/audio/ListenAyahButton";
-import { useActiveQuranAyah } from "@/components/audio/AudioProvider";
+import {
+  useActiveQuranAyah,
+  useQuranAudio,
+} from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/cn";
 import {
   MEMORIZATION_REPEAT_COUNTS,
@@ -20,7 +23,20 @@ type PracticeAyah = {
 export function MemorizationPracticeAudio({ ayahs }: { ayahs: PracticeAyah[] }) {
   const t = useTranslations("Memorization");
   const activeAyah = useActiveQuranAyah();
+  const { updateRepeatSession } = useQuranAudio();
   const [repeatCount, setRepeatCount] = useState<MemorizationRepeatCount>(1);
+
+  function applyRepeatCount(count: MemorizationRepeatCount) {
+    setRepeatCount(count);
+    if (!activeAyah) return;
+    const belongs = ayahs.some(
+      (ayah) =>
+        ayah.surahNumber === activeAyah.surahNumber &&
+        ayah.ayahNumber === activeAyah.ayahNumber,
+    );
+    if (!belongs) return;
+    updateRepeatSession(activeAyah.surahNumber, activeAyah.ayahNumber, count);
+  }
 
   return (
     <div className="mt-3 space-y-3">
@@ -37,7 +53,7 @@ export function MemorizationPracticeAudio({ ayahs }: { ayahs: PracticeAyah[] }) 
               key={count}
               type="button"
               aria-pressed={selected}
-              onClick={() => setRepeatCount(count)}
+              onClick={() => applyRepeatCount(count)}
               className={cn(
                 "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm font-semibold",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/35 focus-visible:ring-offset-2",

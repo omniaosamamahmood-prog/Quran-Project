@@ -9,17 +9,17 @@ import { favoriteKey } from "@/types/favorites";
  */
 export async function loadSessionFavoriteKeys(): Promise<Set<string>> {
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  if (!session?.user) {
+  if (!user) {
     return new Set();
   }
 
   const { data, error } = await supabase
     .from("favorites")
     .select("surah_number, ayah_number")
-    .eq("user_id", session.user.id);
+    .eq("user_id", user.id);
 
   if (error || !data) {
     return new Set();

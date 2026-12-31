@@ -18,6 +18,8 @@
     "logout": "Sign out",
     "signedInAs": "Signed in as {name}",
     "languageSwitchLabel": "العربية",
+    "languageSwitchShort": "ع",
+    "languageSwitchAria": "Switch to Arabic",
     "skipToContent": "Skip to content"
   },
   "Home": {
@@ -30,8 +32,9 @@
     },
     "surahSearch": {
       "title": "Find a Surah",
-      "description": "Search by name or number and open it in the mushaf.",
-      "open": "Open"
+      "description": "Type a surah name or number to open it in the mushaf.",
+      "open": "Open",
+      "popular": "Popular surahs"
     },
     "quickActions": {
       "label": "Shortcuts",
@@ -55,7 +58,7 @@
     "continueReading": {
       "title": "Continue Reading",
       "emptyTitle": "No saved place yet",
-      "emptyDescription": "Begin from the mushaf and save your place from the reader.",
+      "emptyDescription": "Start from the mushaf, then save your place to return later.",
       "emptyDescriptionSignedIn": "Select an ayah in the mushaf and save your reading position to see it here.",
       "errorTitle": "Reading place unavailable",
       "errorDescription": "Your saved place could not be loaded. You can still open the mushaf.",
@@ -72,8 +75,8 @@
     },
     "continueListening": {
       "title": "Continue Listening",
-      "emptyDescription": "Play an ayah from the listening page to resume it here.",
-      "loading": "Checking the last ayah played on this device…",
+      "emptyDescription": "Choose a surah and start listening. Your last ayah will appear here.",
+      "loading": "Loading your last listening place…",
       "errorDescription": "Playback could not start. You can still open the listening page.",
       "action": "Start listening",
       "resumeAction": "Resume listening",
@@ -85,12 +88,12 @@
     },
     "timeAwareAdhkar": {
       "title": "Today's Adhkar",
-      "loading": "Checking the local time for morning or evening Adhkar…",
+      "loading": "Preparing today's Adhkar…",
       "errorDescription": "Morning and evening Adhkar could not be loaded. You can still open the Adhkar collection.",
       "morningTitle": "Morning Adhkar",
       "eveningTitle": "Evening Adhkar",
-      "morningDescription": "It is morning on this device, so the morning remembrances are ready.",
-      "eveningDescription": "It is evening on this device, so the evening remembrances are ready.",
+      "morningDescription": "Morning remembrances are ready to read.",
+      "eveningDescription": "Evening remembrances are ready to read.",
       "morningAction": "Open morning Adhkar",
       "eveningAction": "Open evening Adhkar",
       "open": "Open Adhkar",
@@ -99,7 +102,7 @@
     },
     "offlineListening": {
       "title": "Offline Listening",
-      "loading": "Checking surahs saved on this device…",
+      "loading": "Loading saved surahs…",
       "errorDescription": "Saved audio could not be read from this device. You can still open Download Management.",
       "emptyDescription": "No surahs are downloaded on this device yet. Download a surah to listen offline.",
       "ready": "{count, plural, one {# surah saved on this device} other {# surahs saved on this device}}",
@@ -146,6 +149,11 @@
       "action": "Open memorization",
       "practice": "Practice",
       "itemMeta": "{surahName} · Ayah {ayahNumber}"
+    },
+    "guestProgress": {
+      "title": "Save your progress",
+      "description": "Sign in to keep your reading place, favorites, memorization, and reviews.",
+      "action": "Sign in"
     },
     "todaysReviews": {
       "title": "Today's Reviews",
@@ -246,6 +254,8 @@
       "ayahHint": "Tap an ayah to view its options",
       "ayahOptions": "Options for ayah {ayah} of Surah {name}",
       "ayahIdentity": "Surah {name} • Ayah {ayah}",
+      "listenLabel": "Listening and reading",
+      "listenSurah": "Listen to {name}",
       "downloadLabel": "Download for offline listening",
       "downloadHint": "Saves the full surah for the selected reciter. Listening alone does not save audio.",
       "downloadSurah": "Download {name}",
@@ -261,7 +271,18 @@
     "continueWithGoogle": "Continue with Google",
     "googleSubmitting": "Continuing with Google...",
     "googleError": "Could not continue with Google. Please try again.",
-    "googleCancelled": "Google sign-in was cancelled."
+    "googleCancelled": "Google sign-in was cancelled.",
+    "signIn": "Sign in",
+    "continueReading": "Continue reading",
+    "guestCanRead": "You can read the Quran, listen, and browse Adhkar without an account.",
+    "guestCanPractice": "You can listen to ayahs and repeat them from the Mushaf without an account. Saving memorization units and progress requires sign-in.",
+    "favoritesRequired": "Saving ayahs to Favorites requires sign-in so they stay on your account.",
+    "memorizationRequired": "Tracking memorization and saving your progress requires sign-in.",
+    "reviewRequired": "Review and recording ayah ratings require sign-in.",
+    "favoritePrompt": "Sign in to save this ayah to Favorites on your account.",
+    "memorizePrompt": "Sign in to add this unit to memorization and track your progress.",
+    "readingPrompt": "Sign in to save your reading position and sync it across devices.",
+    "continueAfterLogin": "Sign in to continue. You will return to the page you were opening."
   },
   "Register": {
     "title": "Create Account",
@@ -285,7 +306,9 @@
     "errors": {
       "nameRequired": "Please enter your name.",
       "passwordTooShort": "Password must be at least 6 characters.",
-      "passwordMismatch": "Passwords do not match."
+      "passwordMismatch": "Passwords do not match.",
+      "alreadyRegistered": "This email is already registered. You can sign in.",
+      "generic": "Could not create the account. Please try again."
     },
     "success": "Account created successfully. Please check your email to confirm your account."
   },
@@ -304,7 +327,13 @@
     "submitting": "Signing in...",
     "noAccount": "Don't have an account?",
     "signUp": "Create account",
-    "emailConfirmed": "Your email has been confirmed successfully. You can now sign in."
+    "emailConfirmed": "Your email has been confirmed successfully. You can now sign in.",
+    "continueAfterLogin": "Sign in to continue. You will return to the page you were opening.",
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailNotConfirmed": "Please confirm your email before signing in.",
+      "generic": "Could not sign in. Please try again."
+    }
   },
   "Pages": {
     "quran": {
@@ -346,8 +375,8 @@
     "errors": {
       "toggleFailed": "Could not update favorite. Please try again.",
       "toggleFailedWithCode": "Could not update favorite ({code}). Please try again.",
-      "permission": "You do not have permission to update favorites. Check Supabase RLS policies for the favorites table.",
-      "profileRequired": "Unexpected missing profile (FK 23503). Profiles are created by the signup trigger — this Favorites flow does not create them.",
+      "permission": "Could not update favorite. Please try again.",
+      "profileRequired": "Could not save this favorite to the account. Please sign in again.",
       "invalid": "This ayah reference is not valid.",
       "notFound": "That favorite was not found.",
       "offline": "Saving a favorite needs an internet connection."
@@ -364,8 +393,8 @@
     "errors": {
       "saveFailed": "Could not save reading position. Please try again.",
       "saveFailedWithCode": "Could not save reading position ({code}). Please try again.",
-      "permission": "You do not have permission to save reading progress. Check Supabase RLS policies for the reading_progress table.",
-      "profileRequired": "Unexpected missing profile (FK 23503). Profiles are created by the signup trigger — this Reading Progress flow does not create them.",
+      "permission": "Could not save reading position. Please try again.",
+      "profileRequired": "Could not save the reading position to this account. Please sign in again.",
       "invalid": "This reading position reference is not valid.",
       "offline": "Saving your reading position needs an internet connection."
     }
@@ -438,14 +467,15 @@
       "addFailedWithCode": "Could not add to memorization ({code}). Please try again.",
       "actionFailed": "Could not update memorization. Please try again.",
       "actionFailedWithCode": "Could not update memorization ({code}). Please try again.",
-      "permission": "You do not have permission to update memorization. Check Supabase RLS policies for the memorization table.",
-      "profileRequired": "Unexpected missing profile (FK 23503). Profiles are created by the signup trigger — this Memorization flow does not create them.",
+      "permission": "Could not update memorization. Please try again.",
+      "authRequired": "Sign in to update memorization and save your progress.",
+      "profileRequired": "Could not save this memorization unit to the account. Please sign in again.",
       "invalid": "This memorization unit is not valid.",
       "notFound": "That memorization item was not found.",
       "duplicate": "This unit is already in your memorization list.",
       "crossSurah": "Ranges must stay within one Surah.",
       "offline": "Updating memorization needs an internet connection.",
-      "schema": "The memorization tables are not available yet. Apply the memorization migration, then try again.",
+      "schema": "Memorization progress cannot be saved right now. Please try again later.",
       "conflict": "A newer assessment is already saved. This older offline rating was not applied."
     },
     "goals": {
@@ -581,8 +611,9 @@
     "errors": {
       "rateFailed": "Could not save your review. Please try again.",
       "rateFailedWithCode": "Could not save your review ({code}). Please try again.",
-      "permission": "You do not have permission to update reviews. Check Supabase RLS policies for memorization_reviews.",
-      "profileRequired": "Unexpected missing profile (FK 23503). Profiles are created by the signup trigger — Review does not create them.",
+      "permission": "Could not update the review. Please try again.",
+      "authRequired": "Sign in to save this review rating.",
+      "profileRequired": "Could not save this review to the account. Please sign in again.",
       "notFound": "That review item was not found.",
       "notDue": "This unit is not due for review yet.",
       "offline": "Saving a review needs an internet connection."
@@ -628,8 +659,15 @@
     "startListening": "Start listening",
     "current": "Now playing",
     "error": "Audio could not be loaded right now.",
-    "offline": "Audio requires an internet connection.",
+    "offline": "This ayah is not saved on this device. Open downloads to listen without internet.",
     "uncached": "This ayah is not saved on this device, so it cannot play offline.",
+    "offlineListen": {
+      "title": "No internet connection",
+      "description": "You can still listen to surahs saved on this device. Open downloads and choose a downloaded surah.",
+      "banner": "No internet connection. You can listen to surahs saved on this device.",
+      "onDownloads": "You are offline. Listen to a downloaded surah from this page.",
+      "action": "Open downloads"
+    },
     "retry": "Try again",
     "close": "Close",
     "downloadSurah": "Download surah",
@@ -739,13 +777,44 @@
   },
   "Offline": {
     "title": "No internet connection",
-    "description": "This page needs an internet connection. You can still read the Quran and Adhkar saved on this device.",
+    "description": "This page needs an internet connection. You can still read the Quran and Adhkar, and listen to surahs saved on this device.",
     "openQuran": "Open the Quran",
+    "openDownloads": "Listen from downloads",
     "openAdhkar": "Open Adhkar"
   },
   "Install": {
     "action": "Install Quran Companion",
     "iosInstructions": "To install Quran Companion:\nTap Share, then choose “Add to Home Screen”.",
     "close": "Close"
+  },
+  "Contact": {
+    "button": "Contact us",
+    "title": "Contact us",
+    "description": "Send a problem, a suggestion, or a general message. You can write without signing in.",
+    "close": "Close",
+    "typeLabel": "Message type",
+    "types": {
+      "problem": "Report a problem",
+      "suggestion": "Suggestion or idea",
+      "general": "General message"
+    },
+    "nameLabel": "Name",
+    "emailLabel": "Email (optional)",
+    "messageLabel": "Message",
+    "signedInNote": "Your account name and email were filled in automatically.",
+    "submit": "Send message",
+    "sending": "Sending…",
+    "success": "Your message was sent successfully. Thank you for contacting us.",
+    "errors": {
+      "invalid": "The message could not be sent. Check the details and try again.",
+      "name": "Enter a name with at least two characters.",
+      "email": "Enter a valid email address, or leave the field empty.",
+      "type": "Choose a message type.",
+      "message": "Write a clearer message of at least ten characters.",
+      "spam": "The message could not be sent. Please try again.",
+      "rate": "Please wait a moment before sending another message.",
+      "schema": "The message could not be saved right now. Please try again later.",
+      "failed": "The message could not be sent right now. Please try again."
+    }
   }
 }

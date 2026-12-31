@@ -40,7 +40,13 @@ export function GoalManager({ goals, surahs, schemaReady }: GoalManagerProps) {
 
   function refreshAfter(result: { ok: boolean; error?: string }) {
     if (!result.ok) {
-      setError(result.error === "schema" ? t("errors.schema") : t("errors.actionFailed"));
+      setError(
+        result.error === "schema"
+          ? t("errors.schema")
+          : result.error === "auth_required"
+            ? t("errors.authRequired")
+            : t("errors.actionFailed"),
+      );
       return;
     }
     setError("");

@@ -57,6 +57,7 @@ export async function MushafPageReader({ page }: MushafPageReaderProps) {
   const downloadSurahs = segments.map((segment) => ({
     surahNumber: segment.surahNumber,
     surahName: segment.surahName,
+    startAyahNumber: segment.ayahs[0]?.ayahNumber ?? 1,
   }));
   const hasPrevious = page.pageNumber > 1;
   const hasNext = page.pageNumber < totalPages;

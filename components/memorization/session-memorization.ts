@@ -12,17 +12,17 @@ import {
  */
 export async function loadSessionMemorizationRows(): Promise<MemorizationRow[]> {
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  if (!session?.user) {
+  if (!user) {
     return [];
   }
 
   const { data, error } = await supabase
     .from("memorization")
     .select(MEMORIZATION_ROW_COLUMNS)
-    .eq("user_id", session.user.id);
+    .eq("user_id", user.id);
 
   if (error || !data) {
     return [];

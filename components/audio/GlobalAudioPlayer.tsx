@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { ReciterSelect } from "@/components/audio/ReciterSelect";
 import { useQuranAudio } from "@/components/audio/AudioProvider";
+import { Link } from "@/i18n/navigation";
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) {
@@ -69,8 +70,8 @@ export function GlobalAudioPlayer() {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 z-50 border-t border-line bg-canvas/95 shadow-[0_-12px_40px_-28px_rgb(16_42_35_/_0.55)] backdrop-blur-md",
-        "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-0",
+        "fixed inset-x-0 z-50 border-y border-emerald/25 bg-surface shadow-[0_-16px_40px_-14px_rgb(16_42_35_/_0.42)]",
+        "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-0 lg:border-b-0",
       )}
       role="region"
       aria-label={t("playerLabel")}
@@ -126,6 +127,14 @@ export function GlobalAudioPlayer() {
               >
                 {t("retry")}
               </button>
+              {errorMessage === "uncached" || errorMessage === "offline" ? (
+                <Link
+                  href="/listen/downloads"
+                  className="rounded-xl bg-emerald px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-deep"
+                >
+                  {t("offlineListen.action")}
+                </Link>
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <div className="flex items-center gap-1.5">

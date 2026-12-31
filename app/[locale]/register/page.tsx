@@ -1,11 +1,13 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { RegisterVisualPanel } from "@/components/auth/RegisterVisualPanel";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { getSafeInternalPath } from "@/lib/auth/safe-next";
 import { cn } from "@/lib/cn";
 import { supabase } from "@/lib/supabase/client";
 
@@ -50,10 +52,13 @@ const fieldClassName = cn(
   "focus:border-emerald focus:ring-2 focus:ring-emerald/20",
 );
 
-export default function RegisterPage() {
+function RegisterContent() {
   const t = useTranslations("Register");
   const tBrand = useTranslations("Brand");
-  const isArabic = useLocale() === "ar";
+  const locale = useLocale();
+  const isArabic = locale === "ar";
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -89,7 +94,11 @@ export default function RegisterPage() {
 
     setLoading(true);
 
-    const locale = isArabic ? "ar" : "en";
+    const destination = getSafeInternalPath(nextParam, locale);
+    const confirmParams = new URLSearchParams({ confirmed: "true" });
+    if (nextParam) {
+      confirmParams.set("next", destination);
+    }
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -98,14 +107,19 @@ export default function RegisterPage() {
         data: {
           full_name: fullName.trim(),
         },
-        emailRedirectTo: `${window.location.origin}/${locale}/login?confirmed=true`,
+        emailRedirectTo: `${window.location.origin}/${locale}/login?${confirmParams.toString()}`,
       },
     });
 
     setLoading(false);
 
     if (error) {
-      setError(error.message);
+      const message = error.message.toLowerCase();
+      if (message.includes("already registered") || message.includes("already exists")) {
+        setError(t("errors.alreadyRegistered"));
+      } else {
+        setError(t("errors.generic"));
+      }
       return;
     }
 
@@ -318,12 +332,16 @@ export default function RegisterPage() {
               </button>
             </form>
 
-            <GoogleSignInButton />
+            <GoogleSignInButton nextPath={nextParam} />
 
             <p className="mt-4 text-center text-sm text-muted">
               {t("hasAccount")}{" "}
               <Link
-                href="/login"
+                href={
+                  nextParam
+                    ? { pathname: "/login", query: { next: nextParam } }
+                    : "/login"
+                }
                 className="font-medium text-emerald transition-colors hover:text-emerald-deep"
               >
                 {t("signIn")}
@@ -339,5 +357,13 @@ export default function RegisterPage() {
         />
       </div>
     </main>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterContent />
+    </Suspense>
   );
 }

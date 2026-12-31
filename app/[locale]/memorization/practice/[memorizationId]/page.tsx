@@ -3,7 +3,8 @@ import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PracticeSession } from "@/components/memorization/PracticeSession";
 import { Container } from "@/components/ui/Container";
-import { requireUser } from "@/lib/auth/require-user";
+import { LoginRequired } from "@/components/auth/LoginRequired";
+import { getOptionalUser } from "@/lib/auth/get-user";
 import { cn } from "@/lib/cn";
 import { ayahKey } from "@/lib/memorization/goal-progress";
 import { ensurePracticeSession } from "@/lib/memorization/sessions";
@@ -18,7 +19,19 @@ export default async function MemorizationPracticePage({
 }) {
   const { locale, memorizationId } = await params;
   setRequestLocale(locale);
-  await requireUser(`/memorization/practice/${memorizationId}`);
+  const user = await getOptionalUser();
+  if (!user) {
+    const t = await getTranslations("Memorization");
+    const authT = await getTranslations("Auth");
+    return (
+      <LoginRequired
+        nextPath={`/memorization/practice/${memorizationId}`}
+        title={t("session.practiceTitle")}
+        description={authT("memorizationRequired")}
+        guestNote={authT("guestCanPractice")}
+      />
+    );
+  }
 
   const id = Number(memorizationId);
   if (!Number.isInteger(id) || id < 1) {

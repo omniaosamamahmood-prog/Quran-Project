@@ -78,6 +78,12 @@ type AudioContextValue = {
     /** Play this reciter instead of the currently selected one. */
     reciterId?: string;
   }) => Promise<void>;
+  /** Apply a memorization repeat count to the ayah that is already loaded. */
+  updateRepeatSession: (
+    surahNumber: number,
+    ayahNumber: number,
+    repeatCount: number,
+  ) => void;
   togglePlayPause: () => void;
   pause: () => void;
   resume: () => void;
@@ -891,6 +897,48 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [loadAndMaybePlay, reciterId],
   );
 
+  const updateRepeatSession = useCallback(
+    (surahNumber: number, ayahNumber: number, repeatCount: number) => {
+      const current = trackRef.current;
+      if (
+        !current ||
+        current.surahNumber !== surahNumber ||
+        current.ayahNumber !== ayahNumber
+      ) {
+        return;
+      }
+
+      const session = createRepeatSession(
+        surahNumber,
+        ayahNumber,
+        repeatCount,
+      );
+      if (!session) return;
+
+      repeatSessionRef.current = session;
+      continuousEnabledRef.current = false;
+      resetStandby();
+
+      const audio = audioRef.current;
+      if (!audio) return;
+      const finished =
+        audio.ended ||
+        (audio.paused &&
+          Number.isFinite(audio.duration) &&
+          audio.duration > 0 &&
+          audio.currentTime >= audio.duration - 0.05);
+      if (!finished) return;
+
+      audio.currentTime = 0;
+      void audio.play().catch(() => {
+        repeatSessionRef.current = null;
+        setStatus("error");
+        setErrorMessage(isDeviceOffline() ? "uncached" : "unavailable");
+      });
+    },
+    [resetStandby],
+  );
+
   const pause = useCallback(() => {
     audioRef.current?.pause();
   }, []);
@@ -1050,6 +1098,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       hasNext,
       isPlayerVisible: Boolean(track) || status === "loading" || status === "error",
       playAyah,
+      updateRepeatSession,
       togglePlayPause,
       pause,
       resume,
@@ -1072,6 +1121,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       hasPrevious,
       hasNext,
       playAyah,
+      updateRepeatSession,
       togglePlayPause,
       pause,
       resume,

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { getSafeInternalPath } from "@/lib/auth/safe-next";
 import { cn } from "@/lib/cn";
 import { supabase } from "@/lib/supabase/client";
 
@@ -32,9 +33,13 @@ function GoogleIcon() {
 
 type GoogleSignInButtonProps = {
   notice?: GoogleAuthNotice | null;
+  nextPath?: string | null;
 };
 
-export function GoogleSignInButton({ notice = null }: GoogleSignInButtonProps) {
+export function GoogleSignInButton({
+  notice = null,
+  nextPath = null,
+}: GoogleSignInButtonProps) {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const [loading, setLoading] = useState(false);
@@ -47,10 +52,11 @@ export function GoogleSignInButton({ notice = null }: GoogleSignInButtonProps) {
     setLoading(true);
 
     try {
+      const destination = getSafeInternalPath(nextPath, locale);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/${locale}`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(destination)}`,
         },
       });
 

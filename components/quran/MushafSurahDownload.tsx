@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ReciterSelect } from "@/components/audio/ReciterSelect";
 import { useQuranAudio } from "@/components/audio/AudioProvider";
+import { HeadphonesIcon } from "@/components/ui/icons";
 import {
   cancelSurahDownload,
   getSurahDownloadSnapshot,
@@ -16,6 +17,7 @@ import { cn } from "@/lib/cn";
 export type MushafDownloadSurah = {
   surahNumber: number;
   surahName: string;
+  startAyahNumber: number;
 };
 
 type MushafSurahDownloadProps = {
@@ -24,6 +26,55 @@ type MushafSurahDownloadProps = {
 
 function surahKey(surahs: MushafDownloadSurah[]) {
   return surahs.map((surah) => surah.surahNumber).join(",");
+}
+
+function MushafSurahListenButton({
+  surahNumber,
+  surahName,
+  startAyahNumber,
+}: MushafDownloadSurah) {
+  const t = useTranslations("Quran.pageReader");
+  const audioT = useTranslations("Audio");
+  const { playAyah, pause, resume, status, track } = useQuranAudio();
+  const isCurrentSurah = track?.surahNumber === surahNumber;
+  const loading = isCurrentSurah && status === "loading";
+  const playing = isCurrentSurah && status === "playing";
+  const paused = isCurrentSurah && status === "paused";
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (playing) {
+          pause();
+          return;
+        }
+        if (paused) {
+          resume();
+          return;
+        }
+        void playAyah({
+          surahNumber,
+          ayahNumber: startAyahNumber,
+          autoplay: true,
+        });
+      }}
+      disabled={loading}
+      aria-pressed={playing || paused}
+      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-deep disabled:cursor-wait disabled:opacity-70"
+    >
+      <HeadphonesIcon className="h-4 w-4 shrink-0" />
+      <span>
+        {loading
+          ? audioT("loading")
+          : playing
+            ? audioT("pause")
+            : paused
+              ? audioT("play")
+              : t("listenSurah", { name: surahName })}
+      </span>
+    </button>
+  );
 }
 
 function MushafSurahDownloadButton({
@@ -127,7 +178,7 @@ export function MushafSurahDownload({ surahs }: MushafSurahDownloadProps) {
     (_, index) => statuses[index] !== "downloaded",
   );
   const hydrated = hydratedKey === hydrateKey;
-  const hideBar = hydrated && pendingSurahs.length === 0;
+  const hideDownloads = hydrated && pendingSurahs.length === 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -154,21 +205,20 @@ export function MushafSurahDownload({ surahs }: MushafSurahDownloadProps) {
       "--player-reserve",
       isPlayerVisible ? "9.25rem" : "0px",
     );
-    reader.dataset.downloadHidden = hideBar ? "true" : "false";
+    reader.dataset.downloadHidden = "false";
     return () => {
       reader.style.setProperty("--player-reserve", "0px");
       reader.dataset.downloadHidden = "false";
     };
-  }, [hideBar, isPlayerVisible]);
+  }, [isPlayerVisible]);
 
-  if (surahs.length === 0 || !hydrated || hideBar) {
+  if (surahs.length === 0) {
     return null;
   }
 
   return (
     <section
-      aria-label={t("downloadLabel")}
-      title={t("downloadHint")}
+      aria-label={t("listenLabel")}
       className="mushaf-surah-download rounded-2xl border border-line bg-surface px-3 py-2 shadow-card"
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -178,16 +228,27 @@ export function MushafSurahDownload({ surahs }: MushafSurahDownloadProps) {
             isArabic && "font-naskh",
           )}
         >
-          {t("downloadLabel")}
+          {t("listenLabel")}
         </p>
-        <ReciterSelect compact className="w-full sm:w-52" />
-        {pendingSurahs.map((surah) => (
-          <MushafSurahDownloadButton
-            key={surah.surahNumber}
+        {surahs.map((surah) => (
+          <MushafSurahListenButton
+            key={`listen-${surah.surahNumber}`}
             surahNumber={surah.surahNumber}
             surahName={surah.surahName}
+            startAyahNumber={surah.startAyahNumber}
           />
         ))}
+        <ReciterSelect compact className="w-full sm:w-52" />
+        {hydrated && !hideDownloads
+          ? pendingSurahs.map((surah) => (
+              <MushafSurahDownloadButton
+                key={surah.surahNumber}
+                surahNumber={surah.surahNumber}
+                surahName={surah.surahName}
+                startAyahNumber={surah.startAyahNumber}
+              />
+            ))
+          : null}
       </div>
     </section>
   );

@@ -133,15 +133,17 @@ export function ContinueListening({ surahs }: ContinueListeningProps) {
       onAction={resume}
       disabled={status === "loading" && alreadyPlaying}
     >
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Fact label={t("factSurah")} value={surah.name} />
         <Fact label={t("factAyah")} value={progress.ayahNumber} />
-        <Fact label={t("factReciter")} value={reciterName} />
+        <div className="col-span-2">
+          <Fact label={t("factReciter")} value={reciterName} />
+        </div>
       </div>
       {resumeError || (status === "error" && alreadyPlaying) ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">{t("errorDescription")}</p>
       ) : null}
-      <p className="mt-3 text-sm">
+      <p className="mt-3 text-center text-sm">
         <Link
           href="/listen"
           className="font-medium text-emerald transition-colors hover:text-emerald-deep"
