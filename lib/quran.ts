@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cache } from "react";
+import { dailyAyahIndex } from "@/lib/daily-ayah";
 import type {
   JuzBoundary,
   JuzSummary,
@@ -244,6 +245,15 @@ export const getAyah = cache(
     return item;
   },
 );
+
+/** One verified ayah from the local dataset, stable for the UTC calendar day. */
+export const getDailyAyah = cache((date: Date = new Date()): QuranPageAyah | undefined => {
+  const ayahs = getOrderedAyahs();
+  if (ayahs.length === 0) {
+    return undefined;
+  }
+  return ayahs[dailyAyahIndex(ayahs.length, date)];
+});
 
 /** Next or previous ayah in Mushaf order, using local quran.json only. */
 export const getAdjacentAyah = cache(

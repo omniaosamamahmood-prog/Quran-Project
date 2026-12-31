@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { MushafInteractiveLeaf } from "@/components/favorites/MushafInteractiveLeaf";
 import { MushafAudioFollow } from "@/components/quran/MushafAudioFollow";
 import { MushafMobilePageTurn } from "@/components/quran/MushafMobilePageTurn";
+import { MushafSurahDownload } from "@/components/quran/MushafSurahDownload";
 import { ArrowIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import {
@@ -53,6 +54,10 @@ export async function MushafPageReader({ page }: MushafPageReaderProps) {
   const isArabic = (await getLocale()) === "ar";
   const totalPages = getMushafPageCount();
   const segments = groupAyahsBySurah(page.ayahs);
+  const downloadSurahs = segments.map((segment) => ({
+    surahNumber: segment.surahNumber,
+    surahName: segment.surahName,
+  }));
   const hasPrevious = page.pageNumber > 1;
   const hasNext = page.pageNumber < totalPages;
   /** Subtle compact only for unusually dense pages — never enlarges short ones. */
@@ -161,6 +166,8 @@ export async function MushafPageReader({ page }: MushafPageReaderProps) {
           </div>
         </div>
 
+        <MushafSurahDownload surahs={downloadSurahs} />
+
         <p
           className={cn(
             "mushaf-reader-indicator text-center text-sm text-muted",
@@ -186,7 +193,8 @@ export async function MushafPageReader({ page }: MushafPageReaderProps) {
       <style href="mushaf-reader-layout" precedence="mushaf-reader">{`
         .mushaf-reader {
           --navbar-h: 4.25rem;
-          --reader-chrome-h: 6.5rem;
+          --player-reserve: 0px;
+          --reader-chrome-h: calc(9.25rem + var(--player-reserve));
           --mobile-nav-h: 0px;
           --mushaf-available-h: calc(
             100dvh - var(--navbar-h) - var(--reader-chrome-h) - var(--mobile-nav-h)
@@ -197,10 +205,16 @@ export async function MushafPageReader({ page }: MushafPageReaderProps) {
           padding-block: 0.45rem 0.55rem;
           overflow-x: clip;
         }
+        .mushaf-reader[data-download-hidden="true"] {
+          --reader-chrome-h: calc(6.5rem + var(--player-reserve));
+        }
         @media (max-width: 639px) {
           .mushaf-reader {
             --mobile-nav-h: 3.75rem;
-            --reader-chrome-h: 7.25rem;
+            --reader-chrome-h: calc(11.25rem + var(--player-reserve));
+          }
+          .mushaf-reader[data-download-hidden="true"] {
+            --reader-chrome-h: calc(7.25rem + var(--player-reserve));
           }
         }
         .mushaf-reader-inner {
@@ -220,6 +234,10 @@ export async function MushafPageReader({ page }: MushafPageReaderProps) {
         }
 
         .mushaf-reader-back { flex-shrink: 0; }
+        .mushaf-surah-download {
+          flex-shrink: 0;
+          scroll-margin-bottom: calc(var(--player-reserve) + 0.75rem);
+        }
 
         .mushaf-reader-stage {
           display: grid;

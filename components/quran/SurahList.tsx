@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { surahMatchesQuery } from "@/lib/surah-search";
 import type { SurahSummary } from "@/types/quran";
 
 type SurahListProps = {
@@ -12,55 +13,15 @@ type SurahListProps = {
   surahs: SurahSummary[];
 };
 
-/**
- * Folds Arabic letter variants for matching only. The surah names themselves
- * are always rendered exactly as they come from the dataset.
- */
-function normalizeForSearch(value: string): string {
-  return value
-    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, "")
-    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
-    .replace(/\u0649/g, "\u064A")
-    .replace(/\u0629/g, "\u0647")
-    .replace(/\u0640/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-/** Accepts Arabic-Indic digits when searching by surah number. */
-function toLatinDigits(value: string): string {
-  return value.replace(/[\u0660-\u0669]/g, (digit) =>
-    String(digit.charCodeAt(0) - 0x0660),
-  );
-}
-
 export function SurahList({ surahs }: SurahListProps) {
   const t = useTranslations("Quran");
   const isArabic = useLocale() === "ar";
   const [query, setQuery] = useState("");
 
-  const indexed = useMemo(
-    () =>
-      surahs.map((surah) => ({
-        ...surah,
-        searchKey: normalizeForSearch(surah.name),
-      })),
-    [surahs],
+  const results = useMemo(
+    () => surahs.filter((surah) => surahMatchesQuery(surah, query)),
+    [query, surahs],
   );
-
-  const results = useMemo(() => {
-    const trimmed = query.trim();
-    if (trimmed === "") return indexed;
-
-    const needle = normalizeForSearch(trimmed);
-    const digits = toLatinDigits(trimmed);
-
-    return indexed.filter(
-      (surah) =>
-        surah.searchKey.includes(needle) ||
-        String(surah.number).startsWith(digits),
-    );
-  }, [indexed, query]);
 
   return (
     <div>
@@ -98,7 +59,8 @@ export function SurahList({ surahs }: SurahListProps) {
                 <span className="min-w-0 flex-1">
                   <span
                     lang="ar"
-                    className="block truncate font-naskh text-[1.1875rem] leading-[1.7] text-ink"
+                    translate="no"
+                    className="notranslate block truncate font-naskh text-[1.1875rem] leading-[1.7] text-ink"
                   >
                     {surah.name}
                   </span>

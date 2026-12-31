@@ -39,7 +39,7 @@ export function MemorizationPracticeAudio({ ayahs }: { ayahs: PracticeAyah[] }) 
               aria-pressed={selected}
               onClick={() => setRepeatCount(count)}
               className={cn(
-                "inline-flex h-8 min-w-10 items-center justify-center rounded-full border px-2.5 text-xs font-semibold",
+                "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-sm font-semibold",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/35 focus-visible:ring-offset-2",
                 selected
                   ? "border-emerald bg-emerald text-white"
@@ -63,7 +63,8 @@ export function MemorizationPracticeAudio({ ayahs }: { ayahs: PracticeAyah[] }) 
               <div
                 lang="ar"
                 dir="rtl"
-                className="font-quran text-[1.35rem] leading-[2.1] text-ink sm:text-[1.5rem] sm:leading-[2.2]"
+                translate="no"
+                className="notranslate font-quran text-[1.35rem] leading-[2.1] text-ink sm:text-[1.5rem] sm:leading-[2.2]"
               >
                 <p className={isActive ? "mushaf-ayah-active" : undefined}>
                   {ayah.bismillah ? (

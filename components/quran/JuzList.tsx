@@ -132,7 +132,8 @@ export function JuzList({ juzs, surahs }: JuzListProps) {
                   >
                     <span
                       lang="ar"
-                      className="font-naskh text-[1rem] leading-[1.6]"
+                      translate="no"
+                      className="notranslate font-naskh text-[1rem] leading-[1.6]"
                     >
                       {juz.surahName}
                     </span>

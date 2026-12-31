@@ -183,7 +183,8 @@ export function ReviewSession({ items }: ReviewSessionProps) {
             <div
               lang="ar"
               dir="rtl"
-              className="space-y-4 font-quran text-[1.5rem] leading-[2.2] text-ink sm:text-[1.75rem] sm:leading-[2.3]"
+              translate="no"
+              className="notranslate space-y-4 font-quran text-[1.5rem] leading-[2.2] text-ink sm:text-[1.75rem] sm:leading-[2.3]"
             >
               {current.ayahs.map((ayah) => (
                 <p key={`${ayah.surahNumber}:${ayah.ayahNumber}`}>

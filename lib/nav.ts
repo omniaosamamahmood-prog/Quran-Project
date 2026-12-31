@@ -13,5 +13,14 @@ export function isNavActive(pathname: string, href: string) {
     return pathname === "/";
   }
 
+  if (href === "/memorization") {
+    return (
+      pathname === href ||
+      pathname.startsWith(`${href}/`) ||
+      pathname === "/review" ||
+      pathname.startsWith("/review/")
+    );
+  }
+
   return pathname === href || pathname.startsWith(`${href}/`);
 }

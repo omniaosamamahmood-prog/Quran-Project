@@ -16,6 +16,8 @@ const DOCUMENT_PATTERNS = [
   /^\/(ar|en)\/quran\/page\/\d+$/,
   /^\/(ar|en)\/adhkar$/,
   /^\/(ar|en)\/adhkar\/[a-z0-9-]+$/,
+  /^\/(ar|en)\/listen$/,
+  /^\/(ar|en)\/listen\/downloads$/,
   /^\/(ar|en)\/offline$/,
 ];
 

@@ -3,7 +3,11 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth/require-user";
 import { cn } from "@/lib/cn";
+import { OfflineSync } from "@/components/memorization/OfflineSync";
+import { ProgressDashboard } from "@/components/memorization/ProgressDashboard";
 import { resolveMemorizationUnit } from "@/lib/memorization";
+import { loadMemorizationDashboard } from "@/lib/memorization/dashboard";
+import { listDueAyahCards } from "@/lib/memorization/review-cards";
 import { loadReviewDashboard } from "@/lib/review";
 import type { ReviewScheduleItem } from "@/types/review";
 
@@ -104,7 +108,8 @@ function ReviewList({
                 <div
                   lang="ar"
                   dir="rtl"
-                  className="mt-2 space-y-2 font-quran text-[1.25rem] leading-[2] text-ink"
+                  translate="no"
+                  className="notranslate mt-2 space-y-2 font-quran text-[1.25rem] leading-[2] text-ink"
                 >
                   {display.ayahs.map((ayah) => (
                     <p key={`${ayah.surahNumber}:${ayah.ayahNumber}`}>
@@ -135,29 +140,56 @@ export default async function ReviewPage() {
   const now = new Date();
   const { counts, overdue, dueToday, upcoming, recent } =
     await loadReviewDashboard(now);
+  const dashboard = await loadMemorizationDashboard(now);
+  const dueAyahs = await listDueAyahCards(now);
 
-  const hasDue = counts.dueNow > 0;
+  const hasDue = counts.dueNow > 0 || dueAyahs.length > 0;
   const hasAny =
-    counts.overdue + counts.dueToday + counts.upcoming + recent.length > 0;
+    counts.overdue + counts.dueToday + counts.upcoming + recent.length > 0 ||
+    dashboard.history.length > 0;
 
   return (
     <main id="main" className="py-8 sm:py-12">
       <Container className="max-w-[42rem]">
         <header className="mb-8 border-b border-line pb-6">
-          <h1
-            className={cn(
-              "text-emerald",
-              isArabic
-                ? "font-naskh text-[1.9rem] leading-[1.5]"
-                : "font-display text-3xl tracking-tight",
-            )}
-          >
-            {t("title")}
-          </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            {t("subtitle")}
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1
+                className={cn(
+                  "text-emerald",
+                  isArabic
+                    ? "font-naskh text-[1.9rem] leading-[1.5]"
+                    : "font-display text-3xl tracking-tight",
+                )}
+              >
+                {t("title")}
+              </h1>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+                {t("subtitle")}
+              </p>
+            </div>
+            <Link
+              href="/memorization"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald/20 bg-surface px-3.5 py-2 text-sm font-semibold text-emerald-deep transition-colors hover:bg-sage/70"
+            >
+              {t("goToMemorization")}
+            </Link>
+          </div>
         </header>
+
+        <OfflineSync
+          snapshot={{
+            savedAt: new Date().toISOString(),
+            memorizedAyahs: dashboard.memorizedAyahs,
+            learningAyahs: dashboard.learningAyahs,
+            dueToday: dashboard.dueToday,
+            overdue: dashboard.overdue,
+          }}
+        />
+
+        <div className="mb-8">
+          <ProgressDashboard dashboard={dashboard} />
+        </div>
 
         {!hasAny && counts.dueNow === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-10 text-center">
@@ -202,7 +234,7 @@ export default async function ReviewPage() {
               {hasDue ? (
                 <>
                   <p className="text-sm text-muted">
-                    {t("startHint", { count: counts.dueNow })}
+                    {t("startHintAyahs", { count: dueAyahs.length || counts.dueNow })}
                   </p>
                   <Link
                     href="/review/session"
@@ -257,6 +289,45 @@ export default async function ReviewPage() {
               t={t}
               showText
             />
+
+            <section className="space-y-3">
+              <h2
+                className={cn(
+                  "text-lg font-semibold text-emerald-deep",
+                  isArabic && "font-naskh",
+                )}
+              >
+                {t("history.title")}
+              </h2>
+              {dashboard.history.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-line bg-surface/50 px-4 py-5 text-center text-sm text-muted">
+                  {t("history.empty")}
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {dashboard.history.slice(0, 12).map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm"
+                    >
+                      <p className="font-medium text-emerald-deep">
+                        {t("history.item", {
+                          surah: entry.surah_number,
+                          ayah: entry.ayah_number,
+                          rating: t(`ratings.${entry.rating}`),
+                        })}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {t("history.interval", {
+                          previous: entry.previous_interval_days,
+                          next: entry.new_interval_days,
+                        })}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         )}
       </Container>

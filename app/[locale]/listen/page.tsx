@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ListenPageClient } from "@/components/audio/ListenPageClient";
 import { Container } from "@/components/ui/Container";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { getSurahSummaries } from "@/lib/quran";
 
@@ -30,6 +31,12 @@ export default async function ListenPage() {
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-base">
             {t("pageSubtitle")}
           </p>
+          <Link
+            href="/listen/downloads"
+            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald/20 bg-surface px-3 py-2 text-sm font-semibold text-emerald-deep hover:bg-sage/70"
+          >
+            {t("downloads.pageTitle")}
+          </Link>
         </header>
 
         <ListenPageClient surahs={surahs} />

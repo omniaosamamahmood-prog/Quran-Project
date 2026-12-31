@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { ReciterSelect } from "@/components/audio/ReciterSelect";
@@ -38,6 +39,21 @@ export function GlobalAudioPlayer() {
     dismiss,
   } = useQuranAudio();
 
+  useEffect(() => {
+    if (!isPlayerVisible) {
+      return;
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        dismiss();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [dismiss, isPlayerVisible]);
+
   if (!isPlayerVisible) {
     return null;
   }
@@ -45,7 +61,7 @@ export function GlobalAudioPlayer() {
   const playing = status === "playing";
   const loading = status === "loading";
   const errored = status === "error";
-  const surahName = track?.surahName ?? "…";
+  const surahName = track?.surahName || "…";
   const ayahNumber = track?.ayahNumber;
   const reciterName =
     track && (isArabic ? track.reciterNameAr : track.reciterNameEn);
@@ -80,24 +96,62 @@ export function GlobalAudioPlayer() {
           <button
             type="button"
             onClick={dismiss}
-            className="rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-sage/70 hover:text-ink"
+            aria-label={t("close")}
+            title={t("close")}
+            className={cn(
+              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+              "border border-line bg-surface text-lg leading-none text-emerald-deep",
+              "transition-colors hover:bg-sage/70",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald/35",
+            )}
           >
-            {t("close")}
+            <span aria-hidden="true">×</span>
           </button>
         </div>
 
         {errored ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted" role="alert">
-              {errorMessage === "offline" ? t("offline") : t("error")}
-            </p>
-            <button
-              type="button"
-              onClick={() => void retry()}
-              className="rounded-xl border border-emerald/20 bg-surface px-3 py-1.5 text-sm font-semibold text-emerald-deep hover:bg-sage/70"
-            >
-              {t("retry")}
-            </button>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-muted" role="alert">
+                {errorMessage === "uncached"
+                  ? t("uncached")
+                  : errorMessage === "offline"
+                    ? t("offline")
+                    : t("error")}
+              </p>
+              <button
+                type="button"
+                onClick={() => void retry()}
+                className="rounded-xl border border-emerald/20 bg-surface px-3 py-1.5 text-sm font-semibold text-emerald-deep hover:bg-sage/70"
+              >
+                {t("retry")}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void playPrevious()}
+                  disabled={!hasPrevious || loading}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-emerald-deep disabled:opacity-40"
+                  aria-label={t("previous")}
+                >
+                  {isArabic ? "›" : "‹"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void playNext()}
+                  disabled={!hasNext || loading}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-sm font-semibold text-emerald-deep disabled:opacity-40"
+                  aria-label={t("next")}
+                >
+                  {isArabic ? "‹" : "›"}
+                </button>
+              </div>
+              <div className="min-w-0 flex-1 sm:max-w-[16rem]">
+                <ReciterSelect compact />
+              </div>
+            </div>
           </div>
         ) : (
           <>

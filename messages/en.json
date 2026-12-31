@@ -28,6 +28,11 @@
       "primaryCta": "Start reading",
       "secondaryCta": "Listen to the Quran"
     },
+    "surahSearch": {
+      "title": "Find a Surah",
+      "description": "Search by name or number and open it in the mushaf.",
+      "open": "Open"
+    },
     "quickActions": {
       "label": "Shortcuts",
       "read": {
@@ -64,6 +69,83 @@
       "factSurah": "Surah",
       "factPage": "Page",
       "factAyah": "Ayah"
+    },
+    "continueListening": {
+      "title": "Continue Listening",
+      "emptyDescription": "Play an ayah from the listening page to resume it here.",
+      "loading": "Checking the last ayah played on this device…",
+      "errorDescription": "Playback could not start. You can still open the listening page.",
+      "action": "Start listening",
+      "resumeAction": "Resume listening",
+      "playingAction": "Listening now",
+      "openListen": "Open listening",
+      "factSurah": "Surah",
+      "factAyah": "Ayah",
+      "factReciter": "Reciter"
+    },
+    "timeAwareAdhkar": {
+      "title": "Today's Adhkar",
+      "loading": "Checking the local time for morning or evening Adhkar…",
+      "errorDescription": "Morning and evening Adhkar could not be loaded. You can still open the Adhkar collection.",
+      "morningTitle": "Morning Adhkar",
+      "eveningTitle": "Evening Adhkar",
+      "morningDescription": "It is morning on this device, so the morning remembrances are ready.",
+      "eveningDescription": "It is evening on this device, so the evening remembrances are ready.",
+      "morningAction": "Open morning Adhkar",
+      "eveningAction": "Open evening Adhkar",
+      "open": "Open Adhkar",
+      "openAll": "Open Adhkar",
+      "count": "{count, plural, one {# remembrance} other {# remembrances}}"
+    },
+    "offlineListening": {
+      "title": "Offline Listening",
+      "loading": "Checking surahs saved on this device…",
+      "errorDescription": "Saved audio could not be read from this device. You can still open Download Management.",
+      "emptyDescription": "No surahs are downloaded on this device yet. Download a surah to listen offline.",
+      "ready": "{count, plural, one {# surah saved on this device} other {# surahs saved on this device}}",
+      "readyDescription": "{reciters, plural, one {Available for # reciter.} other {Available across # reciters.}}",
+      "action": "Open downloads"
+    },
+    "favorites": {
+      "title": "Favorites",
+      "guestDescription": "Sign in to see ayahs you save while reading.",
+      "emptyDescription": "Save an ayah from the mushaf and it will appear here.",
+      "errorDescription": "Favorites could not be loaded. You can still open the Quran.",
+      "guestAction": "Sign in to view favorites",
+      "emptyAction": "Open the Quran",
+      "openAction": "Open favorites",
+      "itemMeta": "{surahName} · Ayah {ayahNumber}"
+    },
+    "dailyAyah": {
+      "title": "Ayah of the Day",
+      "meta": "Surah {surahName} · Ayah {ayahNumber}",
+      "action": "Open in the mushaf",
+      "fallbackAction": "Open the Quran",
+      "errorDescription": "Today's ayah could not be loaded from the local Quran text."
+    },
+    "weeklyActivity": {
+      "title": "This Week",
+      "guestDescription": "Sign in to see reviews completed, ayahs practiced, and your current goal.",
+      "errorDescription": "This week's activity could not be loaded.",
+      "guestAction": "Sign in to view activity",
+      "action": "Open memorization",
+      "reviewsLabel": "Reviews completed",
+      "practicedLabel": "Ayahs practiced",
+      "goalLabel": "Current goal",
+      "reviewsValue": "{count, plural, one {# review} other {# reviews}}",
+      "practicedValue": "{count, plural, one {# ayah} other {# ayahs}}",
+      "goalValue": "{title} · {percent}%",
+      "noGoal": "No active goal"
+    },
+    "weakAyahs": {
+      "title": "Needs Practice",
+      "guestDescription": "Sign in to see ayahs that need more practice from your review history.",
+      "emptyDescription": "No weak ayahs are recorded yet. They appear after assessments mark an ayah as difficult.",
+      "errorDescription": "Practice ayahs could not be loaded.",
+      "guestAction": "Sign in to practice",
+      "action": "Open memorization",
+      "practice": "Practice",
+      "itemMeta": "{surahName} · Ayah {ayahNumber}"
     },
     "todaysReviews": {
       "title": "Today's Reviews",
@@ -163,7 +245,12 @@
       "locationPage": "Page {page}",
       "ayahHint": "Tap an ayah to view its options",
       "ayahOptions": "Options for ayah {ayah} of Surah {name}",
-      "ayahIdentity": "Surah {name} • Ayah {ayah}"
+      "ayahIdentity": "Surah {name} • Ayah {ayah}",
+      "downloadLabel": "Download for offline listening",
+      "downloadHint": "Saves the full surah for the selected reciter. Listening alone does not save audio.",
+      "downloadSurah": "Download {name}",
+      "downloadedShort": "Downloaded",
+      "retryShort": "Retry"
     }
   },
   "Footer": {
@@ -293,7 +380,7 @@
     "remove": "Remove",
     "removeDialog": {
       "title": "Remove from memorization?",
-      "description": "This unit will be removed from your memorization list.",
+      "description": "This unit and its active review schedule will be removed. Review history and ayah progress stay.",
       "confirm": "Remove",
       "cancel": "Cancel"
     },
@@ -303,6 +390,7 @@
     "emptyCta": "Open the Quran",
     "openInQuran": "Open in Quran",
     "goToReview": "Go to Review",
+    "practiceUnit": "Practice this unit",
     "repeat": {
       "label": "Repeat",
       "option": "{count}×"
@@ -356,14 +444,94 @@
       "notFound": "That memorization item was not found.",
       "duplicate": "This unit is already in your memorization list.",
       "crossSurah": "Ranges must stay within one Surah.",
-      "offline": "Updating memorization needs an internet connection."
+      "offline": "Updating memorization needs an internet connection.",
+      "schema": "The memorization tables are not available yet. Apply the memorization migration, then try again.",
+      "conflict": "A newer assessment is already saved. This older offline rating was not applied."
+    },
+    "goals": {
+      "title": "Memorization goals",
+      "description": "Set a Juz, a Surah, or a custom ayah range. Progress counts each memorized ayah once.",
+      "titleLabel": "Goal title",
+      "kindLabel": "Goal type",
+      "kind": {
+        "juz": "Juz",
+        "surah": "Surah",
+        "range": "Custom range"
+      },
+      "juzLabel": "Juz",
+      "juzOption": "Juz {juz}",
+      "surahLabel": "Surah",
+      "startSurah": "Starting Surah",
+      "startAyah": "Starting ayah",
+      "endSurah": "Ending Surah",
+      "endAyah": "Ending ayah",
+      "targetDate": "Target date (optional)",
+      "create": "Create goal",
+      "empty": "No goals yet.",
+      "span": "{startSurah}:{startAyah} – {endSurah}:{endAyah}",
+      "progress": "{done} of {total} ayahs · {percent}%",
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "completed": "Completed"
+      },
+      "pause": "Pause",
+      "resume": "Resume",
+      "complete": "Mark complete",
+      "edit": "Edit",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this goal? Memorized ayahs stay in your list.",
+      "defaultJuz": "Memorize Juz {juz}",
+      "defaultSurah": "Memorize {name}",
+      "defaultRange": "Memorize a custom range"
+    },
+    "dashboard": {
+      "label": "Memorization overview",
+      "title": "Progress",
+      "memorizedAyahs": "Memorized ayahs",
+      "learningAyahs": "Learning ayahs",
+      "goalPercent": "Goal progress",
+      "dueToday": "Due today",
+      "overdue": "Overdue",
+      "weak": "Weak ayahs",
+      "strong": "Strong ayahs",
+      "weeklyMemorization": "Memorized this week",
+      "weeklyReviews": "Reviews this week",
+      "noTrend": "Performance trends appear after you complete assessments.",
+      "trend": "Recent successful recalls: {percent}%",
+      "weakList": "Ayahs that need more practice",
+      "weakItem": "Surah {surah}, ayah {ayah} · strength {strength}",
+      "noWeak": "No weak ayahs recorded yet."
+    },
+    "session": {
+      "practiceTitle": "Memorization practice",
+      "progress": "{current} / {total}",
+      "recallWait": "Take a moment to recall the ayah before revealing it.",
+      "recallReady": "Reveal the ayah when you are ready.",
+      "reveal": "Reveal ayah",
+      "ratePrompt": "How well did you recall this ayah?",
+      "exit": "Exit",
+      "back": "Back to Memorization",
+      "completeTitle": "Practice complete",
+      "completeDescription": "Each ayah in this unit was assessed on its own.",
+      "queuedOffline": "Saved on this device. It will sync when you are back online.",
+      "localOnly": "This practice stayed on this device because the memorization tables are not available yet."
+    },
+    "offline": {
+      "cached": "Showing progress saved on this device at {savedAt}.",
+      "pending": "{count, plural, one {# assessment is waiting to sync.} other {# assessments are waiting to sync.}}",
+      "syncing": "Syncing saved assessments…",
+      "conflict": "{count, plural, one {# assessment conflicted with a newer saved result.} other {# assessments conflicted with newer saved results.}}"
     }
   },
   "Review": {
     "title": "Review",
     "subtitle": "Strengthen memorized units with a calm, focused review.",
     "startReview": "Start review",
+    "goToMemorization": "Open Memorization",
     "startHint": "{count, plural, one {# unit is due for review.} other {# units are due for review.}}",
+    "startHintAyahs": "{count, plural, one {# ayah is due for review.} other {# ayahs are due for review.}}",
     "caughtUpTitle": "You are caught up",
     "caughtUpDescription": "Nothing is due right now. Upcoming reviews will appear below.",
     "emptyTitle": "No review schedule yet",
@@ -418,6 +586,12 @@
       "notFound": "That review item was not found.",
       "notDue": "This unit is not due for review yet.",
       "offline": "Saving a review needs an internet connection."
+    },
+    "history": {
+      "title": "Review history",
+      "empty": "No review history yet.",
+      "item": "Surah {surah}, ayah {ayah} · {rating}",
+      "interval": "Interval {previous} → {next} days"
     }
   },
   "Tafsir": {
@@ -455,8 +629,54 @@
     "current": "Now playing",
     "error": "Audio could not be loaded right now.",
     "offline": "Audio requires an internet connection.",
+    "uncached": "This ayah is not saved on this device, so it cannot play offline.",
     "retry": "Try again",
-    "close": "Close"
+    "close": "Close",
+    "downloadSurah": "Download surah",
+    "downloadingSurah": "Downloading {completed} of {total}",
+    "downloadedSurah": "Downloaded for offline listening",
+    "downloadFailed": "The surah could not be downloaded.",
+    "downloadQuota": "There is not enough storage to save this surah.",
+    "cancelDownload": "Cancel download",
+    "retryDownload": "Retry download",
+    "downloadProgress": "Download progress",
+    "downloadedList": "Saved for offline listening",
+    "downloadedListEmpty": "No surahs are saved for this reciter yet.",
+    "downloadReciterNote": "Downloads use the selected reciter. Listening does not save audio.",
+    "downloads": {
+      "pageTitle": "Download Management",
+      "pageSubtitle": "Audio is saved on this device only when you download a surah. Review those downloads, check storage use, and delete files you no longer need.",
+      "backToListen": "Back to listening",
+      "loading": "Loading saved audio…",
+      "loadError": "Saved audio could not be read from this device.",
+      "deleteError": "The selected audio could not be deleted.",
+      "empty": "No Quran audio is saved on this device yet. Download a surah from the listening page to keep it for offline listening.",
+      "storageUsed": "Audio storage used",
+      "downloadedSurahs": "Downloaded surahs",
+      "cachedAyahs": "Previously saved ayahs",
+      "recitersWithAudio": "Reciters with saved audio",
+      "noDownloadedSurahs": "No surahs are fully downloaded yet.",
+      "legacyAyahs": "Previously saved audio",
+      "legacyAyahsDescription": "These files were saved earlier and are still on this device. Listening no longer saves audio automatically. You can delete any of these files here.",
+      "partialSurahs": "Incomplete downloads",
+      "ayahProgress": "{saved} of {total} ayahs",
+      "ayahNumber": "Ayah {ayah}",
+      "statusDownloaded": "Downloaded",
+      "statusPartial": "Incomplete",
+      "listenSurah": "Listen",
+      "deleteSurah": "Delete surah",
+      "deleteAyah": "Delete ayah",
+      "deleteAll": "Delete all audio",
+      "confirmSurahTitle": "Delete this surah download?",
+      "confirmSurahDescription": "This removes the saved audio for this surah and reciter only.",
+      "confirmAyahTitle": "Delete this saved ayah?",
+      "confirmAyahDescription": "This removes the saved audio file for this ayah and reciter.",
+      "confirmAllTitle": "Delete all saved audio?",
+      "confirmAllDescription": "This removes Quran audio files saved by this app. Quran text, memorization, favorites, and other data stay on this device.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "deleting": "Deleting…"
+    }
   },
   "Adhkar": {
     "title": "Adhkar",

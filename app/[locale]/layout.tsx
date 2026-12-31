@@ -50,6 +50,9 @@ export async function generateMetadata({
     description: t("description"),
     manifest:
       locale === "en" ? "/manifest-en.webmanifest" : "/manifest-ar.webmanifest",
+    other: {
+      google: "notranslate",
+    },
     icons: {
       icon: [
         { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -82,16 +85,17 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html
       lang={locale}
       dir={direction}
+      translate="no"
       className={cn(
         ibmPlexSansArabic.variable,
         notoNaskhArabic.variable,
         amiriQuran.variable,
         sourceSans.variable,
         sourceSerif.variable,
-        "h-full antialiased",
+        "notranslate h-full antialiased",
       )}
     >
-      <body className="min-h-dvh">
+      <body className="notranslate min-h-dvh" translate="no">
         <NextIntlClientProvider>
           <AudioProvider>
             <a

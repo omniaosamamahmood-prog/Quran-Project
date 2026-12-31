@@ -3,11 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import {
-  computeNextReviewAt,
-  isReviewRating,
-  type ReviewRating,
-} from "@/types/review";
+import { scheduleNextReview } from "@/lib/memorization/scheduler";
+import { isReviewRating, type ReviewRating } from "@/types/review";
 
 export type ReviewActionResult =
   | { ok: true }
@@ -82,6 +79,8 @@ export async function submitReviewRating(
       id,
       review_count,
       next_review_at,
+      interval_days,
+      last_reviewed_at,
       memorization!inner (
         status
       )
@@ -113,7 +112,28 @@ export async function submitReviewRating(
     return { ok: false, error: "not_due", operation: "eligibility" };
   }
 
-  const { intervalDays, nextReviewAt } = computeNextReviewAt(selected, now);
+  const previousInterval = Number(existing.interval_days) || 0;
+  const scheduled = scheduleNextReview(
+    {
+      rating: selected,
+      previousIntervalDays: previousInterval,
+      consecutiveSuccesses: selected === "difficult" ? 0 : 1,
+      consecutiveFailures: selected === "difficult" ? 1 : 0,
+      strength: 40,
+      daysSinceLastReview: existing.last_reviewed_at
+        ? Math.max(
+            0,
+            Math.floor(
+              (now.getTime() - new Date(existing.last_reviewed_at as string).getTime()) /
+                (24 * 60 * 60 * 1000),
+            ),
+          )
+        : null,
+    },
+    now,
+  );
+  const intervalDays = scheduled.intervalDays;
+  const nextReviewAt = scheduled.nextReviewAt;
   const previousCount = Number(existing.review_count) || 0;
 
   const { data: updated, error: updateError } = await supabase

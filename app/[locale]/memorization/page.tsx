@@ -1,15 +1,19 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { GoalManager } from "@/components/memorization/GoalManager";
 import { MemorizationItemActions } from "@/components/memorization/MemorizationItemActions";
 import { MemorizationPracticeAudio } from "@/components/memorization/MemorizationPracticeAudio";
+import { OfflineSync } from "@/components/memorization/OfflineSync";
+import { ProgressDashboard } from "@/components/memorization/ProgressDashboard";
 import { Container } from "@/components/ui/Container";
 import { requireUser } from "@/lib/auth/require-user";
 import { cn } from "@/lib/cn";
+import { loadMemorizationDashboard } from "@/lib/memorization/dashboard";
+import { getSurahSummaries } from "@/lib/quran";
 import {
   listMemorizations,
   partitionMemorizations,
   resolveMemorizationUnit,
-  summarizeMemorizations,
   type ResolvedMemorizationUnit,
 } from "@/lib/memorization";
 import type { MemorizationRow } from "@/types/memorization";
@@ -141,12 +145,20 @@ function MemorizationSection({
                   }))}
                 />
 
-                <Link
-                  href={resolved.mushafHref}
-                  className="mt-4 inline-flex text-sm font-medium text-emerald transition-colors hover:text-emerald-deep"
-                >
-                  {openInQuran}
-                </Link>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Link
+                    href={`/memorization/practice/${row.id}`}
+                    className="inline-flex text-sm font-medium text-emerald transition-colors hover:text-emerald-deep"
+                  >
+                    {t("practiceUnit")}
+                  </Link>
+                  <Link
+                    href={resolved.mushafHref}
+                    className="inline-flex text-sm font-medium text-emerald transition-colors hover:text-emerald-deep"
+                  >
+                    {openInQuran}
+                  </Link>
+                </div>
               </li>
             );
           })}
@@ -162,10 +174,11 @@ export default async function MemorizationPage() {
   const t = await getTranslations("Memorization");
   const isArabic = (await getLocale()) === "ar";
   const rows = await listMemorizations();
-  const summary = summarizeMemorizations(rows);
+  const dashboard = await loadMemorizationDashboard();
   const { learning, memorized } = partitionMemorizations(rows);
   const learningItems = resolveItems(learning);
   const memorizedItems = resolveItems(memorized);
+  const surahs = getSurahSummaries();
 
   return (
     <main id="main" className="py-8 sm:py-12">
@@ -197,7 +210,25 @@ export default async function MemorizationPage() {
           </div>
         </header>
 
-        {summary.total === 0 ? (
+        <OfflineSync
+          snapshot={{
+            savedAt: new Date().toISOString(),
+            memorizedAyahs: dashboard.memorizedAyahs,
+            learningAyahs: dashboard.learningAyahs,
+            dueToday: dashboard.dueToday,
+            overdue: dashboard.overdue,
+          }}
+        />
+
+        <div className="space-y-8">
+            <ProgressDashboard dashboard={dashboard} />
+            <GoalManager
+              goals={dashboard.goals}
+              surahs={surahs}
+              schemaReady={dashboard.schemaReady}
+            />
+
+        {rows.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-surface/60 px-5 py-10 text-center">
             <p className="text-base text-ink">{t("emptyTitle")}</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -212,36 +243,6 @@ export default async function MemorizationPage() {
           </div>
         ) : (
           <div className="space-y-8">
-            <section
-              aria-label={t("stats.label")}
-              className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-            >
-              <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-center">
-                <p className="text-2xl font-semibold text-ink">{summary.total}</p>
-                <p className="mt-1 text-xs text-muted">{t("stats.total")}</p>
-              </div>
-              <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-center">
-                <p className="text-2xl font-semibold text-ink">
-                  {summary.learning}
-                </p>
-                <p className="mt-1 text-xs text-muted">{t("stats.learning")}</p>
-              </div>
-              <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-center">
-                <p className="text-2xl font-semibold text-ink">
-                  {summary.memorized}
-                </p>
-                <p className="mt-1 text-xs text-muted">{t("stats.memorized")}</p>
-              </div>
-              <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-center">
-                <p className="text-2xl font-semibold text-ink">
-                  {summary.completionPercent}%
-                </p>
-                <p className="mt-1 text-xs text-muted">
-                  {t("stats.completion")}
-                </p>
-              </div>
-            </section>
-
             <MemorizationSection
               title={t("sections.learningTitle")}
               description={t("sections.learningDescription")}
@@ -267,6 +268,7 @@ export default async function MemorizationPage() {
             />
           </div>
         )}
+        </div>
       </Container>
     </main>
   );

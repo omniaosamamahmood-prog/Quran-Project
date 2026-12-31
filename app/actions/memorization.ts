@@ -4,10 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAyah, getAyahRange, getQuranPage } from "@/lib/quran";
-import {
-  deleteReviewScheduleForMemorization,
-  ensureReviewScheduleForMemorization,
-} from "@/lib/review";
+import { ensureReviewScheduleForMemorization } from "@/lib/review";
+import { isMissingSchemaError } from "@/lib/memorization/schema";
 import { buildPageUnitInput } from "@/lib/memorization";
 import type { MemorizationUnitType } from "@/types/memorization";
 
@@ -292,6 +290,25 @@ export async function addToMemorization(
   return addAyahToMemorization(surahNumber, ayahNumber);
 }
 
+async function setReviewActive(
+  userId: string,
+  memorizationId: number,
+  active: boolean,
+) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("memorization_reviews")
+    .update({ active, updated_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("memorization_id", memorizationId);
+
+  // The active flag arrives with the memorization migration. Until then the
+  // review row is kept and dashboard queries still filter by unit status.
+  if (error && !isMissingSchemaError(error)) {
+    console.error("[review active flag]", error);
+  }
+}
+
 /** learning → memorized by unit id; ensures one review schedule. */
 export async function markAsMemorized(
   memorizationId: number,
@@ -334,13 +351,18 @@ export async function markAsMemorized(
   const schedule = await ensureReviewScheduleForMemorization(user.id, data.id);
   if (!schedule.ok) {
     console.error("[markAsMemorized review schedule]", schedule);
+  } else {
+    await setReviewActive(user.id, data.id, true);
   }
 
   await revalidateMemorization();
   return { ok: true, status: "memorized" };
 }
 
-/** memorized → learning by unit id; deletes review schedule. */
+/**
+ * memorized → learning by unit id.
+ * The review schedule, its dates, and review history are kept.
+ */
 export async function moveToLearning(
   memorizationId: number,
 ): Promise<MemorizationActionResult> {
@@ -379,16 +401,16 @@ export async function moveToLearning(
     return { ok: false, error: "not_found", operation: "UPDATE" };
   }
 
-  const removed = await deleteReviewScheduleForMemorization(user.id, data.id);
-  if (!removed.ok) {
-    console.error("[moveToLearning review schedule]", removed);
-  }
+  await setReviewActive(user.id, data.id, false);
 
   await revalidateMemorization();
   return { ok: true, status: "learning" };
 }
 
-/** DELETE the memorization unit — cascade removes its review. */
+/**
+ * DELETE the memorization unit. The active unit schedule cascades away.
+ * Review history is retained with a null unit reference, and ayah performance stays.
+ */
 export async function removeMemorization(
   memorizationId: number,
 ): Promise<MemorizationActionResult> {

@@ -9,6 +9,7 @@ import "server-only";
 import { createServerClient, QuranHttpError } from "@quranjs/api/server";
 import { isValidVerseKey } from "@quranjs/api";
 import { unstable_cache } from "next/cache";
+import { normalizeAudioUrl } from "@/lib/audio-url";
 import { getAyah } from "@/lib/quran";
 import {
   DEFAULT_RECITER_ID,
@@ -103,17 +104,11 @@ function resolveAudioUrl(file: {
   audioUrl?: string;
   url?: string;
 }): string | null {
-  if (file.audioUrl?.trim()) {
-    return file.audioUrl.trim();
-  }
-  const relative = file.url?.trim();
-  if (!relative) {
+  const candidate = file.audioUrl?.trim() || file.url?.trim();
+  if (!candidate) {
     return null;
   }
-  if (relative.startsWith("http://") || relative.startsWith("https://")) {
-    return relative;
-  }
-  return `https://verses.quran.com/${relative.replace(/^\/+/, "")}`;
+  return normalizeAudioUrl(candidate);
 }
 
 async function fetchVerseAudioUrl(
@@ -156,6 +151,7 @@ const getCachedVerseAudioUrl = (
     async () => fetchVerseAudioUrl(surahNumber, ayahNumber, recitationId),
     [
       "quran-audio-ayah",
+      "url-v2",
       String(surahNumber),
       String(ayahNumber),
       recitationId,

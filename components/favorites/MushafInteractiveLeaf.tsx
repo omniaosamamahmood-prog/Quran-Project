@@ -19,6 +19,7 @@ import { SaveReadingPosition } from "@/components/reading-progress/SaveReadingPo
 import { ListenAyahButton } from "@/components/audio/ListenAyahButton";
 import { useActiveQuranAyah } from "@/components/audio/AudioProvider";
 import { TafsirActionButton } from "@/components/tafsir/TafsirActionButton";
+import { MushafPageFit } from "@/components/quran/MushafPageFit";
 import { MushafPageFrame } from "@/components/quran/MushafPageFrame";
 import { cn } from "@/lib/cn";
 import { favoriteKey } from "@/types/favorites";
@@ -405,8 +406,9 @@ export function MushafInteractiveLeaf({
           <div
             lang="ar"
             dir="rtl"
+            translate="no"
             className={cn(
-              "mushaf-quran font-quran",
+              "notranslate mushaf-quran font-quran",
               isCompact && "mushaf-quran--compact",
             )}
           >
@@ -549,7 +551,8 @@ export function MushafInteractiveLeaf({
           <div
             lang="ar"
             dir="rtl"
-            className="mushaf-page-num"
+            translate="no"
+            className="notranslate mushaf-page-num"
             aria-hidden="true"
           >
             <span className="mushaf-page-num-rule" />
@@ -559,6 +562,7 @@ export function MushafInteractiveLeaf({
             <span className="mushaf-page-num-rule" />
           </div>
         </MushafPageFrame>
+        <MushafPageFit />
       </article>
 
       {hintVisible ? (

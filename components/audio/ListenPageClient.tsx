@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ReciterSelect } from "@/components/audio/ReciterSelect";
+import { SurahOfflineControls } from "@/components/audio/SurahOfflineControls";
 import { useQuranAudio } from "@/components/audio/AudioProvider";
 import { cn } from "@/lib/cn";
 
@@ -81,6 +82,12 @@ export function ListenPageClient({ surahs }: ListenPageClientProps) {
           <ReciterSelect />
         </div>
 
+        <SurahOfflineControls
+          surahNumber={surahNumber}
+          ayahCount={ayahCount}
+          surahs={surahs}
+        />
+
         <button
           type="button"
           onClick={() => {
@@ -114,7 +121,8 @@ export function ListenPageClient({ surahs }: ListenPageClientProps) {
           <p
             lang="ar"
             dir="rtl"
-            className="mt-3 font-quran text-[1.25rem] leading-[2.1] text-ink"
+            translate="no"
+            className="notranslate mt-3 font-quran text-[1.25rem] leading-[2.1] text-ink"
           >
             {track.ayahText}
           </p>

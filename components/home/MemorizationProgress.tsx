@@ -2,31 +2,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { GraduationCapIcon } from "@/components/ui/icons";
 import { HomePanel } from "@/components/home/HomePanel";
 import { cn } from "@/lib/cn";
-import { loadMemorizationRows, summarizeMemorizations } from "@/lib/memorization";
-import type { MemorizationRow, MemorizationStatus, MemorizationUnitType } from "@/types/memorization";
+import { loadMemorizationRows } from "@/lib/memorization";
+import { keysCoveredByUnits } from "@/lib/memorization/coverage";
+import type { MemorizationRow } from "@/types/memorization";
 
 type MemorizationProgressProps = {
   isAuthenticated: boolean;
 };
-
-function countByType(
-  rows: MemorizationRow[],
-  status: MemorizationStatus,
-): Record<MemorizationUnitType, number> {
-  const counts: Record<MemorizationUnitType, number> = {
-    ayah: 0,
-    range: 0,
-    page: 0,
-  };
-
-  for (const row of rows) {
-    if (row.status === status) {
-      counts[row.unit_type] += 1;
-    }
-  }
-
-  return counts;
-}
 
 export async function MemorizationProgress({
   isAuthenticated,
@@ -50,23 +32,11 @@ export async function MemorizationProgress({
     }
   }
 
-  const summary = rows ? summarizeMemorizations(rows) : null;
-  const hasUnits = Boolean(summary && summary.total > 0);
-
-  function formatCounts(status: MemorizationStatus): string {
-    if (!rows) {
-      return t("none");
-    }
-
-    const counts = countByType(rows, status);
-    const parts = [
-      counts.ayah > 0 ? t("ayahCount", { count: counts.ayah }) : null,
-      counts.range > 0 ? t("rangeCount", { count: counts.range }) : null,
-      counts.page > 0 ? t("pageCount", { count: counts.page }) : null,
-    ].filter((part): part is string => part != null);
-
-    return parts.length > 0 ? parts.join(" · ") : t("none");
-  }
+  const memorizedAyahs = rows ? keysCoveredByUnits(rows, "memorized").size : 0;
+  const learningKeys = rows ? keysCoveredByUnits(rows, "learning") : new Set<string>();
+  const memorizedKeys = rows ? keysCoveredByUnits(rows, "memorized") : new Set<string>();
+  const learningAyahs = [...learningKeys].filter((key) => !memorizedKeys.has(key)).length;
+  const hasUnits = Boolean(rows && rows.length > 0);
 
   return (
     <HomePanel
@@ -97,13 +67,13 @@ export async function MemorizationProgress({
           <div className="rounded-xl bg-sage px-3 py-2">
             <dt className="text-xs text-muted">{t("memorizedLabel")}</dt>
             <dd className="mt-0.5 text-sm font-medium leading-snug text-ink">
-              {formatCounts("memorized")}
+              {t("ayahCount", { count: memorizedAyahs })}
             </dd>
           </div>
           <div className="rounded-xl bg-sage px-3 py-2">
             <dt className="text-xs text-muted">{t("learningLabel")}</dt>
             <dd className="mt-0.5 text-sm font-medium leading-snug text-ink">
-              {formatCounts("learning")}
+              {t("ayahCount", { count: learningAyahs })}
             </dd>
           </div>
         </dl>

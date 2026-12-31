@@ -45,7 +45,8 @@ export async function SurahReader({ surah }: SurahReaderProps) {
             <h1
               lang="ar"
               dir="rtl"
-              className="mt-2 font-naskh text-[2rem] leading-[1.5] text-emerald sm:text-[2.375rem]"
+              translate="no"
+              className="notranslate mt-2 font-naskh text-[2rem] leading-[1.5] text-emerald sm:text-[2.375rem]"
             >
               {surah.name}
             </h1>
@@ -63,7 +64,8 @@ export async function SurahReader({ surah }: SurahReaderProps) {
           <div
             lang="ar"
             dir="rtl"
-            className="pt-8 font-quran text-[1.625rem] leading-[2.55] text-ink sm:text-[1.85rem] sm:leading-[2.7]"
+            translate="no"
+            className="notranslate pt-8 font-quran text-[1.625rem] leading-[2.55] text-ink sm:text-[1.85rem] sm:leading-[2.7]"
           >
             {bismillah ? (
               <p className="mb-8 text-center text-emerald-deep">{bismillah}</p>

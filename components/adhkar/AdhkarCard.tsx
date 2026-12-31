@@ -46,7 +46,8 @@ export async function AdhkarCard({ item, index }: AdhkarCardProps) {
       <p
         lang="ar"
         dir="rtl"
-        className="font-naskh text-[1.25rem] leading-[2.05] text-ink sm:text-[1.35rem] sm:leading-[2.15]"
+        translate="no"
+        className="notranslate font-naskh text-[1.25rem] leading-[2.05] text-ink sm:text-[1.35rem] sm:leading-[2.15]"
       >
         {item.arabic}
       </p>
@@ -55,7 +56,8 @@ export async function AdhkarCard({ item, index }: AdhkarCardProps) {
         <p
           lang="en"
           dir="ltr"
-          className="mt-4 border-t border-line-soft pt-4 text-sm leading-relaxed text-muted"
+          translate="no"
+          className="notranslate mt-4 border-t border-line-soft pt-4 text-sm leading-relaxed text-muted"
         >
           {item.translation}
         </p>

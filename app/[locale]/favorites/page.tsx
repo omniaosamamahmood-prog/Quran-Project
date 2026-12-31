@@ -102,7 +102,8 @@ export default async function FavoritesPage() {
                   <p
                     lang="ar"
                     dir="rtl"
-                    className="mt-3 font-quran text-[1.35rem] leading-[2.1] text-ink sm:text-[1.5rem] sm:leading-[2.2]"
+                    translate="no"
+                    className="notranslate mt-3 font-quran text-[1.35rem] leading-[2.1] text-ink sm:text-[1.5rem] sm:leading-[2.2]"
                   >
                     {item.text}
                   </p>

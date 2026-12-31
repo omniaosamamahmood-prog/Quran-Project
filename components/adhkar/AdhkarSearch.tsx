@@ -82,7 +82,8 @@ export function AdhkarSearch({ hits }: AdhkarSearchProps) {
                     <p
                       lang="ar"
                       dir="rtl"
-                      className="mt-1 line-clamp-2 font-naskh text-[1.05rem] leading-relaxed text-ink"
+                      translate="no"
+                      className="notranslate mt-1 line-clamp-2 font-naskh text-[1.05rem] leading-relaxed text-ink"
                     >
                       {hit.arabic}
                     </p>

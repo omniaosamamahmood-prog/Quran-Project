@@ -1,9 +1,18 @@
+import { ContinueListening } from "@/components/home/ContinueListening";
 import { ContinueReading } from "@/components/home/ContinueReading";
+import { DailyAyah } from "@/components/home/DailyAyah";
 import { Hero } from "@/components/home/Hero";
+import { HomeFavorites } from "@/components/home/HomeFavorites";
+import { HomeSurahSearch } from "@/components/home/HomeSurahSearch";
+import { HomeWeakAyahs } from "@/components/home/HomeWeakAyahs";
 import { MemorizationProgress } from "@/components/home/MemorizationProgress";
+import { OfflineListeningStatus } from "@/components/home/OfflineListeningStatus";
 import { QuickActions } from "@/components/home/QuickActions";
+import { TimeAwareAdhkar } from "@/components/home/TimeAwareAdhkar";
 import { TodaysReviews } from "@/components/home/TodaysReviews";
+import { WeeklyActivity } from "@/components/home/WeeklyActivity";
 import { Container } from "@/components/ui/Container";
+import { getSurahSummaries } from "@/lib/quran";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
@@ -19,6 +28,8 @@ export default async function HomePage() {
     isAuthenticated = false;
   }
 
+  const surahs = getSurahSummaries();
+
   return (
     // The supplied parchment artwork backs everything below the hero; the hero
     // paints its own photograph over this layer.
@@ -33,11 +44,23 @@ export default async function HomePage() {
         <QuickActions />
 
         <div className="mt-4 flex flex-col gap-4 sm:mt-5 sm:gap-5">
+          <HomeSurahSearch surahs={surahs} />
           <ContinueReading isAuthenticated={isAuthenticated} />
+          <ContinueListening surahs={surahs} />
+          <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
+            <TimeAwareAdhkar />
+            <OfflineListeningStatus />
+          </div>
+          <HomeFavorites isAuthenticated={isAuthenticated} />
+          <DailyAyah />
 
           <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
             <TodaysReviews isAuthenticated={isAuthenticated} />
             <MemorizationProgress isAuthenticated={isAuthenticated} />
+          </div>
+          <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2">
+            <WeeklyActivity isAuthenticated={isAuthenticated} />
+            <HomeWeakAyahs isAuthenticated={isAuthenticated} />
           </div>
         </div>
       </Container>

@@ -54,6 +54,7 @@ export function MushafPageFrame({ children }: MushafPageFrameProps) {
             max-width: 1100px;
             height: auto;
             max-height: var(--mushaf-available-h, 75dvh);
+            overflow: hidden;
           }
         }
         @media (min-width: 1024px) {
@@ -83,6 +84,10 @@ export function MushafPageFrame({ children }: MushafPageFrameProps) {
         }
         @media (min-width: 640px) {
           .mushaf-page-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: 100%;
+            overflow: hidden;
             padding: 1.15rem 2rem 0.85rem;
           }
         }

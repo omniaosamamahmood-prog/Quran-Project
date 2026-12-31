@@ -1,4 +1,4 @@
-import type { MemorizationUnitType } from "@/types/memorization";
+import type { MemorizationUnitType } from "./memorization";
 
 export type ReviewRating = "difficult" | "good" | "easy";
 

@@ -2,13 +2,20 @@ import { createClient } from "@/lib/supabase/server";
 import { favoriteKey, type FavoriteRow } from "@/types/favorites";
 
 export async function listFavorites(): Promise<FavoriteRow[]> {
+  const result = await listFavoritesResult();
+  return result.ok ? result.rows : [];
+}
+
+export async function listFavoritesResult(): Promise<
+  { ok: true; rows: FavoriteRow[] } | { ok: false }
+> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return [];
+    return { ok: true, rows: [] };
   }
 
   const { data, error } = await supabase
@@ -18,10 +25,10 @@ export async function listFavorites(): Promise<FavoriteRow[]> {
     .order("created_at", { ascending: false });
 
   if (error || !data) {
-    return [];
+    return { ok: false };
   }
 
-  return data as FavoriteRow[];
+  return { ok: true, rows: data as FavoriteRow[] };
 }
 
 /** All favorite keys for the authenticated user (empty set for guests). */

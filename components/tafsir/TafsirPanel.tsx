@@ -202,7 +202,8 @@ export function TafsirPanel({
             <p
               lang="ar"
               dir="rtl"
-              className="font-quran text-[1.35rem] leading-[2.2] text-ink"
+              translate="no"
+              className="notranslate font-quran text-[1.35rem] leading-[2.2] text-ink"
             >
               {ayahText}
             </p>
@@ -257,7 +258,8 @@ export function TafsirPanel({
                 <div
                   lang="ar"
                   dir="rtl"
-                  className="rounded-xl border border-emerald/12 bg-sage/40 px-3.5 py-3.5 font-naskh text-[1.05rem] leading-[1.95] text-ink"
+                  translate="no"
+                  className="notranslate rounded-xl border border-emerald/12 bg-sage/40 px-3.5 py-3.5 font-naskh text-[1.05rem] leading-[1.95] text-ink"
                 >
                   {state.data.tafsir}
                 </div>
