@@ -38,7 +38,7 @@ export function ContactUs() {
   const [honeypot, setHoneypot] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [sentNotice, setSentNotice] = useState(false);
 
   useEffect(() => {
     if (!open) {
@@ -67,9 +67,23 @@ export function ContactUs() {
     };
   }, [open, pending]);
 
+  useEffect(() => {
+    if (!sentNotice) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setSentNotice(false);
+    }, 4000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [sentNotice]);
+
   async function openDialog() {
     setError(null);
-    setSuccess(false);
+    setSentNotice(false);
     setOpen(true);
     const nextProfile = await getContactProfile();
     setProfile(nextProfile);
@@ -100,7 +114,7 @@ export function ContactUs() {
 
     setPending(true);
     setError(null);
-    setSuccess(false);
+    setSentNotice(false);
 
     try {
       const result = await submitContactMessage({
@@ -116,8 +130,9 @@ export function ContactUs() {
         return;
       }
 
-      setSuccess(true);
       resetForm(profile);
+      setOpen(false);
+      setSentNotice(true);
     } catch {
       setError(t("errors.failed"));
     } finally {
@@ -144,6 +159,22 @@ export function ContactUs() {
         <MailIcon className="h-4 w-4" />
         <span>{t("button")}</span>
       </button>
+
+      {sentNotice ? (
+        <p
+          role="status"
+          className={cn(
+            "fixed z-40 max-w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-emerald/20 bg-surface px-3 py-2 text-xs font-medium leading-relaxed text-emerald-deep shadow-card",
+            "end-3 sm:end-5",
+            isArabic && "leading-loose",
+            isPlayerVisible
+              ? "bottom-[calc(13.5rem+env(safe-area-inset-bottom))] lg:bottom-[10.75rem]"
+              : "bottom-[calc(8rem+env(safe-area-inset-bottom))] lg:bottom-[4.75rem]",
+          )}
+        >
+          {t("success")}
+        </p>
+      ) : null}
 
       {open ? (
         <div
@@ -207,18 +238,6 @@ export function ContactUs() {
               onSubmit={(event) => void handleSubmit(event)}
             >
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-3 sm:px-5">
-                {success ? (
-                  <p
-                    role="status"
-                    className={cn(
-                      "rounded-xl bg-sage/70 px-3 py-3 text-sm leading-relaxed text-emerald-deep",
-                      isArabic && "leading-loose",
-                    )}
-                  >
-                    {t("success")}
-                  </p>
-                ) : null}
-
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-medium text-muted">{t("typeLabel")}</span>
                   <select

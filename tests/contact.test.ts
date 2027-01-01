@@ -123,6 +123,10 @@ describe("contact security and UI", () => {
     assert.equal(action.includes("input.userId"), false);
     assert.equal(form.includes("@/lib/supabase/client"), false);
     assert.equal(form.includes("submitContactMessage"), true);
+    assert.match(
+      form,
+      /if \(!result\.ok\) \{[\s\S]*return;[\s\S]*resetForm\(profile\);[\s\S]*setOpen\(false\);[\s\S]*setSentNotice\(true\);/,
+    );
     assert.equal(layout.includes("ContactUs"), true);
   });
 
