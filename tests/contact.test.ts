@@ -117,6 +117,7 @@ describe("contact security and UI", () => {
     const action = read("app/actions/contact.ts");
     const form = read("components/contact/ContactUs.tsx");
     const layout = read("app/[locale]/layout.tsx");
+    const home = read("app/[locale]/page.tsx");
 
     assert.equal(action.includes("auth.getUser()"), true);
     assert.equal(action.includes("resolveContactMessage(input, user)"), true);
@@ -127,7 +128,8 @@ describe("contact security and UI", () => {
       form,
       /if \(!result\.ok\) \{[\s\S]*return;[\s\S]*resetForm\(profile\);[\s\S]*setOpen\(false\);[\s\S]*setSentNotice\(true\);/,
     );
-    assert.equal(layout.includes("ContactUs"), true);
+    assert.equal(layout.includes("ContactUs"), false);
+    assert.equal(home.includes("ContactUs"), true);
   });
 
   it("lets guests and signed-in users insert, and blocks reading or changing messages", () => {

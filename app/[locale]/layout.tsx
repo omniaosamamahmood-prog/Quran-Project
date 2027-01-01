@@ -11,7 +11,6 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AudioProvider } from "@/components/audio/AudioProvider";
 import { GlobalAudioPlayer } from "@/components/audio/GlobalAudioPlayer";
 import { OfflineDownloadsPrompt } from "@/components/audio/OfflineDownloadsPrompt";
-import { ContactUs } from "@/components/contact/ContactUs";
 import { PwaRuntime } from "@/components/pwa/PwaRuntime";
 import {
   amiriQuran,
@@ -111,7 +110,6 @@ export default async function LocaleLayout({ children, params }: Props) {
             <OfflineDownloadsPrompt />
             <MainChrome footer={<SiteFooter />}>{children}</MainChrome>
             <GlobalAudioPlayer />
-            <ContactUs />
             <MobileNavigation />
           </AudioProvider>
         </NextIntlClientProvider>

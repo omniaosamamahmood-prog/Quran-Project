@@ -1,3 +1,4 @@
+import { ContactUs } from "@/components/contact/ContactUs";
 import { ContinueListening } from "@/components/home/ContinueListening";
 import { ContinueReading } from "@/components/home/ContinueReading";
 import { DailyAyah } from "@/components/home/DailyAyah";
@@ -76,6 +77,7 @@ export default async function HomePage() {
           )}
         </div>
       </Container>
+      <ContactUs />
     </main>
   );
 }
