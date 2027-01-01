@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useLocale } from "next-intl";
 import {
   DEFAULT_RECITER_ID,
   V1_RECITERS,
@@ -29,6 +30,22 @@ import {
   preparedTrackMatches,
 } from "@/lib/audio-preload";
 import { resolveAyahAudio } from "@/lib/audio-offline/resolve";
+import {
+  bindMediaSessionHandlers,
+  clearMediaSession,
+  setMediaSessionPlaybackState,
+  syncMediaSessionPosition,
+  updateMediaSessionMetadata,
+} from "@/lib/audio-media-session";
+import {
+  attachPlaybackElement,
+  createPlaybackElement,
+  detachPlaybackElement,
+  isDocumentHidden,
+  markPlaybackRole,
+  setPlaybackAudioSession,
+  unlockPlaybackElement,
+} from "@/lib/audio-playback-element";
 import { writeListenProgress } from "@/lib/listen-progress";
 import { getAdjacentAyahRef } from "@/lib/quran-nav";
 import { isDeviceOffline } from "@/lib/pwa/offline";
@@ -106,12 +123,6 @@ export type ActiveQuranAyah = {
 
 const ActiveAyahContext = createContext<ActiveQuranAyah | null>(null);
 
-function createPlaybackElement(): HTMLAudioElement {
-  const audio = new Audio();
-  audio.preload = "auto";
-  return audio;
-}
-
 function clearAudioElement(audio: HTMLAudioElement | null) {
   if (!audio) return;
   audio.pause();
@@ -148,6 +159,7 @@ function getServerReciter() {
 }
 
 export function AudioProvider({ children }: { children: ReactNode }) {
+  const locale = useLocale();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const standbyAudioRef = useRef<HTMLAudioElement | null>(null);
   const requestIdRef = useRef(0);
@@ -191,6 +203,22 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     | null
   >(null);
   const activatePreparedNextRef = useRef<(() => Promise<boolean>) | null>(null);
+  const lastPositionSyncRef = useRef(0);
+  const mediaActionsRef = useRef<{
+    play: () => void;
+    pause: () => void;
+    previous: () => void;
+    next: () => void;
+    seek: (seconds: number) => void;
+    getCurrentTime: () => number;
+  }>({
+    play: () => undefined,
+    pause: () => undefined,
+    previous: () => undefined,
+    next: () => undefined,
+    seek: () => undefined,
+    getCurrentTime: () => 0,
+  });
 
   const [status, setStatus] = useState<PlaybackStatus>("idle");
   const [track, setTrack] = useState<AyahAudioPayload | null>(null);
@@ -435,50 +463,72 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       return false;
     }
 
+    const payload = prepared.payload;
     advancingRef.current = true;
     outgoing.pause();
-    incoming.muted = false;
-    incoming.volume = volumeRef.current;
-    incoming.currentTime = 0;
 
-    audioRef.current = incoming;
-    standbyAudioRef.current = outgoing;
-
-    setTrack(prepared.payload);
-    trackRef.current = prepared.payload;
+    setTrack(payload);
+    trackRef.current = payload;
     writeListenProgress({
-      surahNumber: prepared.payload.surahNumber,
-      ayahNumber: prepared.payload.ayahNumber,
-      reciterId: prepared.payload.reciterId,
+      surahNumber: payload.surahNumber,
+      ayahNumber: payload.ayahNumber,
+      reciterId: payload.reciterId,
     });
     setCurrentTime(0);
-    setDuration(Number.isFinite(incoming.duration) ? incoming.duration : 0);
     setErrorMessage(null);
     preparedNextRef.current = null;
 
+    const playOnActiveElement = async (audio: HTMLAudioElement) => {
+      audio.muted = false;
+      audio.volume = volumeRef.current;
+      audio.src = payload.audioUrl;
+      audio.load();
+      await audio.play();
+    };
+
     try {
-      await incoming.play();
-      clearAudioElement(outgoing);
-      outgoing.muted = true;
-      setStatus("playing");
-    } catch {
-      // Keep the original element as the player if the buffered element cannot start.
-      audioRef.current = outgoing;
-      standbyAudioRef.current = incoming;
-      outgoing.muted = false;
-      outgoing.volume = volumeRef.current;
-      outgoing.src = prepared.payload.audioUrl;
-      outgoing.load();
-      try {
-        await outgoing.play();
+      if (isDocumentHidden()) {
+        // Keep the already-authorized element when the screen is locked or the app is backgrounded.
+        markPlaybackRole(outgoing, "active");
+        markPlaybackRole(incoming, "standby");
+        setDuration(0);
+        await playOnActiveElement(outgoing);
+        clearAudioElement(incoming);
+        incoming.muted = true;
         setStatus("playing");
-      } catch {
-        if (outgoing.error) {
-          setStatus("error");
-          setErrorMessage(isDeviceOffline() ? "uncached" : "unavailable");
-        } else {
-          setStatus("ready");
+      } else {
+        incoming.muted = false;
+        incoming.volume = volumeRef.current;
+        incoming.currentTime = 0;
+
+        audioRef.current = incoming;
+        standbyAudioRef.current = outgoing;
+        markPlaybackRole(incoming, "active");
+        markPlaybackRole(outgoing, "standby");
+        setDuration(Number.isFinite(incoming.duration) ? incoming.duration : 0);
+
+        try {
+          await incoming.play();
+          clearAudioElement(outgoing);
+          outgoing.muted = true;
+          setStatus("playing");
+        } catch {
+          // Keep the original element as the player if the buffered element cannot start.
+          audioRef.current = outgoing;
+          standbyAudioRef.current = incoming;
+          markPlaybackRole(outgoing, "active");
+          markPlaybackRole(incoming, "standby");
+          await playOnActiveElement(outgoing);
+          setStatus("playing");
         }
+      }
+    } catch {
+      const audio = audioRef.current;
+      if (audio?.error) {
+        setStatus("error");
+        setErrorMessage(isDeviceOffline() ? "uncached" : "unavailable");
+      } else {
+        setStatus("ready");
       }
     } finally {
       advancingRef.current = false;
@@ -516,6 +566,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     const playback = createPlaybackElement();
     const standby = createPlaybackElement();
     standby.muted = true;
+    attachPlaybackElement(playback, "active");
+    attachPlaybackElement(standby, "standby");
     audioRef.current = playback;
     standbyAudioRef.current = standby;
 
@@ -532,6 +584,11 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       const audio = audioRef.current;
       if (!audio) return;
       setCurrentTime(audio.currentTime || 0);
+      const now = Date.now();
+      if (now - lastPositionSyncRef.current >= 1000) {
+        lastPositionSyncRef.current = now;
+        syncMediaSessionPosition(audio);
+      }
     };
     const onPlay = (event: Event) => {
       if (!isActive(event)) return;
@@ -745,12 +802,33 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     bind(playback);
     bind(standby);
 
+    const syncFromElement = () => {
+      const audio = audioRef.current;
+      if (!audio || !trackRef.current) return;
+      setCurrentTime(audio.currentTime || 0);
+      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+      if (!audio.paused && !audio.ended) {
+        setStatus("playing");
+      }
+      syncMediaSessionPosition(audio);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        syncFromElement();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", syncFromElement);
+
     return () => {
       prepareGenerationRef.current += 1;
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", syncFromElement);
       unbind(playback);
       unbind(standby);
-      clearAudioElement(playback);
-      clearAudioElement(standby);
+      detachPlaybackElement(playback);
+      detachPlaybackElement(standby);
       audioRef.current = null;
       standbyAudioRef.current = null;
     };
@@ -887,6 +965,10 @@ export function AudioProvider({ children }: { children: ReactNode }) {
           continuousEnabledRef.current = true;
         }
       }
+      if (input.autoplay !== false) {
+        setPlaybackAudioSession(true);
+        void unlockPlaybackElement(standbyAudioRef.current);
+      }
       await loadAndMaybePlay(
         input.surahNumber,
         input.ayahNumber,
@@ -947,6 +1029,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (!repeatSessionRef.current) {
       continuousEnabledRef.current = true;
     }
+    setPlaybackAudioSession(true);
+    void unlockPlaybackElement(standbyAudioRef.current);
     void audioRef.current?.play().catch(() => {
       setStatus("error");
       setErrorMessage(isDeviceOffline() ? "uncached" : "unavailable");
@@ -1008,6 +1092,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (!track) return;
     repeatSessionRef.current = null;
     continuousEnabledRef.current = true;
+    setPlaybackAudioSession(true);
+    void unlockPlaybackElement(standbyAudioRef.current);
     const prepared = preparedNextRef.current;
     if (
       prepared?.payload &&
@@ -1041,6 +1127,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (!track) return;
     repeatSessionRef.current = null;
     continuousEnabledRef.current = true;
+    setPlaybackAudioSession(true);
+    void unlockPlaybackElement(standbyAudioRef.current);
     audioRef.current?.pause();
     const adjacent = await fetchAdjacent(
       track.surahNumber,
@@ -1060,6 +1148,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (!track) return;
     repeatSessionRef.current = null;
     continuousEnabledRef.current = true;
+    setPlaybackAudioSession(true);
+    void unlockPlaybackElement(standbyAudioRef.current);
     await loadAndMaybePlay(
       track.surahNumber,
       track.ayahNumber,
@@ -1083,7 +1173,54 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     setErrorMessage(null);
     setHasNext(false);
     setHasPrevious(false);
+    setPlaybackAudioSession(false);
+    clearMediaSession();
   }, [resetStandby]);
+
+  useEffect(() => {
+    mediaActionsRef.current = {
+      play: () => {
+        resume();
+      },
+      pause: () => {
+        pause();
+      },
+      previous: () => {
+        void playPrevious();
+      },
+      next: () => {
+        void playNext();
+      },
+      seek,
+      getCurrentTime: () => audioRef.current?.currentTime ?? 0,
+    };
+  }, [pause, playNext, playPrevious, resume, seek]);
+
+  useEffect(() => {
+    return bindMediaSessionHandlers({
+      play: () => mediaActionsRef.current.play(),
+      pause: () => mediaActionsRef.current.pause(),
+      previous: () => mediaActionsRef.current.previous(),
+      next: () => mediaActionsRef.current.next(),
+      seek: (seconds) => mediaActionsRef.current.seek(seconds),
+      getCurrentTime: () => mediaActionsRef.current.getCurrentTime(),
+      stop: () => mediaActionsRef.current.pause(),
+    });
+  }, []);
+
+  useEffect(() => {
+    updateMediaSessionMetadata(track, locale);
+    if (!track) {
+      setMediaSessionPlaybackState("none");
+      return;
+    }
+    if (status === "playing") {
+      setMediaSessionPlaybackState("playing");
+    } else if (status === "paused" || status === "ready") {
+      setMediaSessionPlaybackState("paused");
+    }
+    syncMediaSessionPosition(audioRef.current);
+  }, [locale, status, track]);
 
   const value = useMemo<AudioContextValue>(
     () => ({
