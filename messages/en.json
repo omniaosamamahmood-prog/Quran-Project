@@ -33,8 +33,7 @@
     "surahSearch": {
       "title": "Find a Surah",
       "description": "Type a surah name or number to open it in the mushaf.",
-      "open": "Open",
-      "popular": "Popular surahs"
+      "open": "Open"
     },
     "quickActions": {
       "label": "Shortcuts",

@@ -33,8 +33,7 @@
     "surahSearch": {
       "title": "ابحث عن سورة",
       "description": "اكتب اسم السورة أو رقمها لفتحها في المصحف.",
-      "open": "افتح",
-      "popular": "سور شائعة"
+      "open": "افتح"
     },
     "quickActions": {
       "label": "اختصارات",
